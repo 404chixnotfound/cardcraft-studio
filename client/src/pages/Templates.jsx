@@ -1,68 +1,47 @@
-import { ArrowDownRight, ArrowUpRight, ArrowRight, Layers3, PenLine, Printer } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowDown, ArrowUpRight, ArrowRight, Layers3, PenLine, Printer, Check } from 'lucide-react';
 import BusinessCard from '../components/BusinessCard.jsx';
-import { TEMPLATES, freshCard } from '../lib/cardData.js';
+import { TEMPLATE_SPECIMENS } from '../lib/cardData.js';
+import { CardHero, CardScrollCarousel } from '@/components/ui/3d-card-carousel';
 
-const HERO_FRONT = freshCard({
-  templateId: 'editorial',
-  fields: { name: 'Evelyn Park', role: 'Independent Art Director', company: 'Studio North', logoIcon: 'sparkles' },
-  style: { accentColor: '#c47a47', fontFamily: 'serif', borderRadiusRem: .2, borderWidthPx: 1 },
-});
-const HERO_BACK = freshCard({
-  templateId: 'dark',
-  fields: { name: 'Alex Morgan', role: 'Creative Director', company: 'Form & Field', logoIcon: 'hexagon' },
-  style: { accentColor: '#d0aa68', borderRadiusRem: .2, borderWidthPx: 1 },
-});
-const MOODS = ['Precisely simple', 'Bold & future-facing', 'Warm & refined', 'Expressive & playful', 'Quiet confidence'];
-
-export default function Templates({ card, onUseTemplate }) {
+export default function Templates({ onUseTemplate }) {
+  const [accent,setAccent]=useState('#c7f45c');
+  const demo=TEMPLATE_SPECIMENS[1].card;
   return (
-    <main className="page gallery-page">
-      <section className="landing-hero">
-        <div className="hero-copy">
-          <div className="eyebrow"><span className="status-mark" /> CardCraft / Design Studio</div>
-          <h1>Make an<br /><em>impression.</em></h1>
-          <p>Thoughtfully designed business cards, made personal. Choose a layout, refine every detail, and take your identity anywhere.</p>
-          <div className="hero-actions">
-            <button type="button" className="btn btn-primary btn-large" onClick={() => onUseTemplate('editorial')}>Start designing <ArrowUpRight size={18} /></button>
-            <a className="text-link" href="#collection">Explore templates <ArrowDownRight size={16} /></a>
+    <main className="motion-landing">
+      <section className="motion-hero">
+        <div className="motion-hero-type">
+          <div><div className="motion-kicker"><span className="motion-dot"/> CardCraft / Business identity studio</div><h1>Make a name<br />for yourself<span>.</span></h1></div>
+          <div className="motion-hero-intro"><p>From a first hello to a lasting impression. Create a business card that actually feels like you.</p>
+            <button type="button" className="motion-button" onClick={() => onUseTemplate('editorial')}>Start designing <ArrowUpRight size={18}/></button>
+            <span className="motion-micro">Free to create · No account required</span>
           </div>
-          <div className="hero-caption"><span>01 / IDENTITY DESIGN</span><span>NO ACCOUNT NEEDED TO START</span></div>
         </div>
-        <div className="hero-art" aria-label="Two sample business card designs">
-          <div className="art-label">THE FIRST IMPRESSION <span>CC / 001</span></div>
-          <div className="hero-card hero-card-back"><BusinessCard card={HERO_BACK} /></div>
-          <div className="hero-card hero-card-front"><BusinessCard card={HERO_FRONT} /></div>
-          <div className="art-footer"><span>DESIGNED TO BE KEPT.</span><span>3.5 × 2 IN</span></div>
+        <CardHero cards={TEMPLATE_SPECIMENS} />
+        <div className="motion-hero-foot"><span>CARDCRAFT / DESIGN COLLECTION 01</span><a href="#collection">Explore the collection <ArrowDown size={16}/></a><span>DESIGN. PRINT. CONNECT.</span></div>
+      </section>
+      <CardScrollCarousel cards={TEMPLATE_SPECIMENS} onSelect={onUseTemplate} />
+      <section className="motion-gallery" id="all-templates">
+        <div className="motion-section-top"><div><div className="motion-kicker"><span className="motion-dot"/> The entire collection</div><h2>Five ways to<br/>be remembered<span>.</span></h2></div><p>Distinct art directions, one flexible editor. Choose any starting point and make every detail yours.</p></div>
+        <div className="gallery-grid motion-gallery-grid">
+          {TEMPLATE_SPECIMENS.map((item,index)=><article className="gallery-item" key={item.id}>
+            <div className={'template-preview preview-'+item.id}><span className="preview-index">0{index+1} / {item.mood.toUpperCase()}</span>
+              <div className="preview-card"><BusinessCard card={item.card}/></div>
+              <button className="preview-expand" type="button" aria-label={'Customize '+item.name} onClick={()=>onUseTemplate(item.id)}><ArrowUpRight size={19}/></button>
+            </div>
+            <div className="gallery-info"><div><h3>{item.name}</h3><p>{item.description}</p></div><button type="button" className="gallery-link" aria-label={'Use '+item.name} onClick={()=>onUseTemplate(item.id)}><ArrowRight size={20}/></button></div>
+          </article>)}
         </div>
       </section>
-
-      <section id="collection" className="collection" aria-labelledby="collection-title">
-        <div className="collection-heading">
-          <div><div className="eyebrow">The collection / 01—05</div><h2 id="collection-title">Find your signature.</h2></div>
-          <p>Five distinct design languages. Every one fully customizable.</p>
-        </div>
-        <div className="gallery-grid">
-          {TEMPLATES.map((template, index) => (
-            <article className="gallery-item" key={template.id}>
-              <button className={'template-preview preview-' + template.id} type="button" aria-label={'Customize ' + template.name} onClick={() => onUseTemplate(template.id)}>
-                <span className="preview-index">0{index + 1} / 05</span>
-                <div className="preview-card"><BusinessCard card={{ ...card, templateId: template.id }} /></div>
-                <span className="preview-expand"><ArrowUpRight size={18} /></span>
-              </button>
-              <div className="gallery-info">
-                <div><div className="gallery-mood">{MOODS[index]}</div><h3>{template.name}</h3><p>{template.blurb}</p></div>
-                <button type="button" className="gallery-link" onClick={() => onUseTemplate(template.id)} aria-label={'Use ' + template.name}><ArrowRight size={20} /></button>
-              </div>
-            </article>
-          ))}
-        </div>
+      <section className="motion-feature"><div className="feature-text"><div className="motion-kicker"><span className="motion-dot"/> The editor / Live by design</div><h2>No two people.<br/>No two cards<span>.</span></h2><p>Make changes in real time. Explore colors, typography, logos and spacing, flip the card over, then print it or save your work.</p><button type="button" className="motion-button" onClick={()=>onUseTemplate('tech')}>Open the editor <ArrowUpRight size={17}/></button></div>
+        <div className="feature-stage"><div className="feature-stage-top"><span><span className="motion-dot"/> LIVE PREVIEW</span><span>COLOR / 01</span></div><div className="feature-preview"><BusinessCard card={{...demo,style:{...demo.style,accentColor:accent}}}/></div><div className="feature-palette"><span>Try an accent</span>{['#c7f45c','#ff9b72','#76c3ff','#fff5dc'].map(c=><button key={c} type="button" className="feature-color" style={{background:c}} aria-label={'Try accent '+c} aria-pressed={accent===c} onClick={()=>setAccent(c)}>{accent===c && <Check size={16}/>}</button>)}</div></div>
       </section>
-      <section className="workflow" aria-label="How CardCraft works">
-        <div><div className="eyebrow">A simple process</div><h2>From idea to print.</h2></div>
-        <div className="workflow-step"><Layers3 size={23} /><span>01</span><h3>Choose a layout.</h3><p>Start with one of five curated templates.</p></div>
-        <div className="workflow-step"><PenLine size={23} /><span>02</span><h3>Make it yours.</h3><p>Fine-tune type, color, details and spacing live.</p></div>
-        <div className="workflow-step"><Printer size={23} /><span>03</span><h3>Take it with you.</h3><p>Save your design or print it at true card size.</p></div>
+      <section className="motion-process"><div><div className="motion-kicker">From idea to introduction</div><h2>It's all in<br/>the details<span>.</span></h2></div>
+        <div className="workflow-step"><Layers3 size={25}/><span>01</span><h3>Pick a template.</h3><p>Five fully editable design systems.</p></div>
+        <div className="workflow-step"><PenLine size={25}/><span>02</span><h3>Make it yours.</h3><p>Style every detail and preview every change.</p></div>
+        <div className="workflow-step"><Printer size={25}/><span>03</span><h3>Save or print.</h3><p>Keep it digital or print at business-card size.</p></div>
       </section>
+      <section className="motion-final"><div className="motion-kicker">Your next introduction starts here.</div><h2>Make it<br/>unmistakably yours<span>.</span></h2><button className="motion-button" type="button" onClick={()=>onUseTemplate('swiss')}>Create a card <ArrowUpRight size={18}/></button></section>
     </main>
   );
 }

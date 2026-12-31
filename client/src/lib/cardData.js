@@ -21,7 +21,7 @@ export const ACCENT_SWATCHES = ['#22d3ee', '#f59e0b', '#a78bfa', '#34d399', '#fb
 export const LOGO_ICONS = ['sparkles', 'code', 'zap', 'hexagon', 'feather', 'rocket', 'leaf', 'crown'];
 
 export const DEFAULT_CARD = {
-  title: 'Chibuike — Tech Card',
+  title: 'Chibuike — Modern Tech',
   templateId: 'tech',
   fields: {
     name: 'Chibuike',
@@ -33,9 +33,9 @@ export const DEFAULT_CARD = {
     logoIcon: 'code',
   },
   style: {
-    fontFamily: 'sans',
-    accentColor: '#22d3ee',
-    borderRadiusRem: 1,
+    fontFamily: 'mono',
+    accentColor: '#c7f45c',
+    borderRadiusRem: .375,
     paddingRem: 1.5,
     borderWidthPx: 2,
     marginRem: 1.25,
@@ -56,3 +56,42 @@ export function freshCard(overrides = {}) {
 export function fontStack(fontId) {
   return (FONT_OPTIONS.find((f) => f.id === fontId) || FONT_OPTIONS[0]).stack;
 }
+
+// Every template has a distinct art direction, with compatible existing IDs.
+// Applying a template preserves contact data and actual box-model dimensions.
+export const TEMPLATE_PRESETS = {
+  swiss: { fontFamily: 'sans', accentColor: '#ed4b36' },
+  tech: { fontFamily: 'mono', accentColor: '#c7f45c' },
+  editorial: { fontFamily: 'serif', accentColor: '#8b3e28' },
+  gradient: { fontFamily: 'geometric', accentColor: '#ffd65b' },
+  dark: { fontFamily: 'serif', accentColor: '#d4b077' },
+};
+
+export function applyTemplate(card, templateId) {
+  if (card.templateId === templateId) return card;
+  const preset = TEMPLATE_PRESETS[templateId] || {};
+  const oldName = TEMPLATES.find(t => t.id === card.templateId)?.name;
+  const nextName = TEMPLATES.find(t => t.id === templateId)?.name;
+  const autoTitle = card.title === DEFAULT_CARD.title || card.title === 'Chibuike — Tech Card' || card.title === `${card.fields.name || 'Untitled'} — ${oldName}`;
+  return { ...card, templateId, ...(autoTitle && nextName ? { title: `${card.fields.name || 'Untitled'} — ${nextName}` } : {}), style: { ...card.style, ...preset } };
+}
+
+// Fictional design specimens, not customer records or bank details.
+const SPECIMENS = [
+  ['swiss','Maya Chen','Brand Strategist','Index & Co.','hexagon','Structured / Minimal'],
+  ['tech','Alex Morgan','Product Engineer','Vector Systems','code','Digital / Precise'],
+  ['editorial','Evelyn Park','Art Director','North Studio','feather','Refined / Editorial'],
+  ['gradient','Riley James','Motion Designer','Prism Works','zap','Expressive / Creative'],
+  ['dark','Jordan Clarke','Managing Partner','Clarke & Co.','crown','Timeless / Executive'],
+];
+export const TEMPLATE_SPECIMENS = SPECIMENS.map(([id,name,role,company,logoIcon,mood]) => {
+  const template=TEMPLATES.find(t=>t.id===id);
+  return {
+    id, name:template.name, description:template.blurb, mood,
+    card: freshCard({
+      title:template.name, templateId:id,
+      fields:{ name,role,company,logoIcon,phone:'+1 202 555 0144',email:'hello@example.com',website:'example.com' },
+      style:{...TEMPLATE_PRESETS[id],paddingRem:1.25,borderRadiusRem:id==='gradient'?.65:.2,borderWidthPx:1,marginRem:0}
+    })
+  };
+});

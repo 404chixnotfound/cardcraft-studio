@@ -188,3 +188,32 @@ appears under My Cards after a refresh. That's the full stack live.
   `JWT_SECRET`, or MongoDB isn't reachable at that URI.
 - **Login works but cards don't load** — check `CLIENT_ORIGIN` in
   `server/.env` matches the client's URL exactly.
+
+## Motion landing / UI integration
+
+The client uses Vite + React 18 and supports incremental TypeScript and
+Tailwind CSS 3.4. Existing JSX stays in place; TypeScript components are
+checked with `npm run typecheck` in `client/`.
+
+- Reusable UI components: `client/src/components/ui/`. This is the shadcn
+  convention, so CLI-generated UI primitives have a predictable home and
+  `@/components/ui/...` imports work without disturbing existing app components.
+- Global design tokens / style entry: `client/src/styles/global.css`.
+- Business-card physical layout and template art: `client/src/styles/card.css`.
+- TypeScript and Vite both resolve `@/*` to `client/src/*`.
+- Tailwind utilities are enabled with preflight disabled so the existing
+  explicit box-model reset and printed card dimensions remain authoritative.
+- `components.json` and `src/lib/utils.ts` define the shadcn-compatible paths
+  and class merge helper. Use `npx shadcn@latest add <component>` inside
+  `client/` to add a compatible primitive if needed. A new project without
+  that configuration can set up the CLI with `npx shadcn@latest init`;
+  this repository already has its config and does not need reinitialization.
+
+The provided carousel's easing, perspective, rotation, depth and layered
+card geometry are adapted in `src/components/ui/3d-card-carousel.tsx`.
+It accepts a list of real business-card specimens and an onSelect callback.
+The native page scroll drives its finite sequence. Mouse parallax is local
+to the scene; touch uses normal page scrolling, and navigation buttons work
+without scrolling in reduced-motion mode. No bank-card videos, remote media,
+WebGL assets or extra animation library are needed. The same real card
+component is used for the editor, gallery and 3D showcase.

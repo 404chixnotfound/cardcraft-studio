@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { TEMPLATES, FONT_OPTIONS, ACCENT_SWATCHES, LOGO_ICONS } from '../lib/cardData.js';
+import { TEMPLATES, FONT_OPTIONS, ACCENT_SWATCHES, LOGO_ICONS, applyTemplate } from '../lib/cardData.js';
 import { LogoIcon } from './BusinessCard.jsx';
 
 const TEXT_FIELDS = [
@@ -48,7 +48,7 @@ export default function EditorSidebar({ card, onChange, devMode }) {
           <button
             key={t.id} type="button" className="template-thumb"
             aria-pressed={card.templateId === t.id}
-            onClick={() => onChange({ ...card, templateId: t.id })}
+            onClick={() => onChange(applyTemplate(card, t.id))}
           >
             <span className={`thumb-card thumb-${t.id}`} />
             {t.name}

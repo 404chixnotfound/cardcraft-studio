@@ -4,7 +4,7 @@ import AuthModal from './components/AuthModal.jsx';
 import Studio from './pages/Studio.jsx';
 import Templates from './pages/Templates.jsx';
 import MyCards from './pages/MyCards.jsx';
-import { freshCard } from './lib/cardData.js';
+import { freshCard, applyTemplate } from './lib/cardData.js';
 import { api, loadGuestCards, saveGuestCards } from './lib/api.js';
 
 const AUTH_KEY = 'cardcraft.auth.v1';
@@ -220,7 +220,7 @@ export default function App() {
         <Templates
           card={card}
           onUseTemplate={(templateId) => {
-            setCard((c) => ({ ...c, templateId }));
+            setCard((c) => applyTemplate(c, templateId));
             setView('studio');
           }}
         />

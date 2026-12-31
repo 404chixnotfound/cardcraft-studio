@@ -22,6 +22,7 @@ export function LogoIcon({ name, size = 22 }) {
  * Editor-driven box values are applied inline on purpose: the
  * X-Ray overlay then reads the exact live padding/border/margin.
  */
+/** @type {import("react").ForwardRefExoticComponent<{ card: import("../lib/card-types").BusinessCardDesign; flipped?: boolean } & import("react").RefAttributes<HTMLElement>>} */
 const BusinessCard = forwardRef(function BusinessCard({ card, flipped = false }, ref) {
   const { templateId, fields, style } = card;
 
@@ -48,11 +49,12 @@ const BusinessCard = forwardRef(function BusinessCard({ card, flipped = false },
       <div className="card-flip">
         {/* Front: identity */}
         <div className="card-face card-front" aria-hidden={flipped}>
+          <div className="card-ornament" aria-hidden="true" />
           <div className="card-top">
             <span className="card-logo"><LogoIcon name={fields.logoIcon} /></span>
             <span className="card-company">{fields.company}</span>
           </div>
-          <div>
+          <div className="card-identity">
             <div className="card-rule" />
             <h3 className="card-name">{fields.name || 'Your Name'}</h3>
             <p className="card-role">{fields.role || 'Your role'}</p>
@@ -61,6 +63,7 @@ const BusinessCard = forwardRef(function BusinessCard({ card, flipped = false },
 
         {/* Back: contact summary */}
         <div className="card-face card-back" aria-hidden={!flipped}>
+          <div className="card-ornament" aria-hidden="true" />
           <div className="card-top">
             <div>
               <h3 className="card-name">{fields.name || 'Your Name'}</h3>
