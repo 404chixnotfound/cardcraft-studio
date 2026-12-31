@@ -8,12 +8,13 @@ export default function MyCards({ cards, user, loading, error, onOpen, onDuplica
   return (
     <main className="page">
       <div className="page-hero">
-        <h1>My Cards</h1>
+        <div className="eyebrow">Your workspace / Library</div>
+        <h1>Your designs<span className="brand-period">.</span></h1>
         <p>
           {user?.guest
-            ? 'Guest designs saved in this browser. Create an account to keep them in MongoDB instead.'
+            ? 'Guest designs saved in this browser. Sign in to save designs to your account.'
             : user
-              ? `Designs saved to ${user.email} in MongoDB.`
+              ? `Designs saved to ${user.email}.`
               : 'Log in — or continue as Guest — to save designs here.'}
         </p>
       </div>
@@ -23,7 +24,7 @@ export default function MyCards({ cards, user, loading, error, onOpen, onDuplica
 
       {!loading && cards.length === 0 && (
         <div className="empty-state">
-          <h2>No saved cards yet</h2>
+          <div className="empty-icon"><FolderOpen size={30} /></div><h2>A fresh canvas.</h2>
           <p>Pick a template, make it yours in the Editor, then hit Save Design.</p>
           <p style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center', flexWrap: 'wrap' }}>
             <button type="button" className="btn btn-primary" onClick={onBrowseTemplates}>Browse templates</button>
@@ -37,7 +38,7 @@ export default function MyCards({ cards, user, loading, error, onOpen, onDuplica
       <div className="cards-grid">
         {cards.map((saved) => (
           <article className="saved-item" key={saved.id}>
-            <BusinessCard card={saved} />
+            <div className={'saved-preview preview-' + saved.templateId}><div className="preview-card"><BusinessCard card={saved} /></div></div>
             <h3>{saved.title}</h3>
             <p style={{ margin: 0, color: 'var(--muted)', fontSize: '0.8125rem', justifySelf: 'start' }}>
               {templateName(saved.templateId)}

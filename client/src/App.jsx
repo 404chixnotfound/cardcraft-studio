@@ -56,6 +56,8 @@ export default function App() {
     document.documentElement.style.fontSize = `${rootPx}px`;
   }, [rootPx]);
 
+  useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); }, [view]);
+
   const toggleDevMode = useCallback(() => {
     setDevMode((on) => {
       if (!on) setView('studio'); // the X-Ray lives on the editor canvas
@@ -250,6 +252,12 @@ export default function App() {
           onBrowseTemplates={() => setView('templates')}
         />
       )}
+
+      {view !== 'studio' && <footer className="site-footer">
+        <span>CardCraft<span className="brand-period">.</span> <small>STUDIO</small></span>
+        <p>Designed for the details.</p>
+        <small>CS Group 2 · Question 8 / Module 4.3</small>
+      </footer>}
 
       {toast && (
         <div className={`toast toast-global toast-${toast.kind}`} role="status">{toast.message}</div>

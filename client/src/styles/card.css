@@ -93,3 +93,30 @@
 .template-dark { background: linear-gradient(160deg, #232323, #101010 65%); color: #f5f0e6; border-color: rgb(245 158 11 / 0.65); }
 .template-dark .card-logo { background: transparent; border: 1px solid rgb(245 158 11 / 0.8); color: #f59e0b; }
 .template-dark .card-company { color: #f59e0b; }
+
+/* Art-directed card faces; type responds to the actual content box. */
+.business-card { container-type:inline-size; box-shadow:0 .75rem 1.8rem #27241b25; }
+.card-face { border-radius:0; }
+.card-name { font-size:clamp(.9rem,7.5cqi,1.7rem); }
+.card-company { font-size:clamp(.48rem,3.5cqi,.75rem); }
+.card-role { font-size:clamp(.6rem,4.2cqi,.88rem); margin: .2rem 0 0; color:inherit; opacity:.9; }
+.card-logo { inline-size:clamp(1.45rem,13cqi,2.5rem); block-size:clamp(1.45rem,13cqi,2.5rem); border-radius:.3rem; }
+.card-logo svg { width:58%; height:58%; }
+.card-top { gap:.6rem; }
+.card-rule { height:2px; width:2.3rem; margin-bottom:.35rem; }
+.card-back .card-name { font-size:clamp(.8rem,5.8cqi,1.2rem); }
+.card-contact { font-size:clamp(.55rem,3.9cqi,.8rem); gap:.18rem; }
+.card-contact span { gap:.25rem; }.card-contact svg { width:.8rem; height:.8rem; }
+.template-swiss { background:#fefefa; color:#171e17; border-color:#e0e0d4; }
+.template-swiss .card-role { color:#455044; }
+.template-tech { background:linear-gradient(90deg,var(--card-accent) 0 .22rem,transparent .22rem),#152f34; color:#edf8ec; border-color:#254c51; }
+.template-tech .card-role { color:#e5edeb; }
+.template-editorial { color:#593b27; background:#f6e9d2; border-color:#d4bca0; }
+.template-editorial .card-name { font-family:inherit; font-weight:600; font-size:clamp(.95rem,9cqi,1.9rem); letter-spacing:-.04em; }
+.template-editorial .card-back .card-name { font-size:clamp(.8rem,6cqi,1.25rem); }
+.template-editorial .card-role { color:#744931; }
+.template-gradient { background:radial-gradient(ellipse at 100% 0%,#ad667c 0%,transparent 60%),linear-gradient(150deg,#4d3158,#713e63); color:#fff4ef; border-color:#a5769a; }
+.template-gradient .card-logo { color:#6c3b64; }
+.template-dark { background:linear-gradient(140deg,#2b2a24,#171814); color:#f8f0df; border-color:#b49c63; }
+.template-dark .card-logo, .template-dark .card-company { color:#d9ba81; }
+.template-dark .card-role { color:#ddd4bf; }

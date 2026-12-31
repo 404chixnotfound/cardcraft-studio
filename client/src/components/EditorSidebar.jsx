@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { TEMPLATES, FONT_OPTIONS, ACCENT_SWATCHES, LOGO_ICONS } from '../lib/cardData.js';
 import { LogoIcon } from './BusinessCard.jsx';
 
@@ -26,16 +27,21 @@ function Slider({ label, value, min, max, step, unit, onChange }) {
   );
 }
 
-export default function EditorSidebar({ card, onChange }) {
+export default function EditorSidebar({ card, onChange, devMode }) {
+  const [section, setSection] = useState('content');
+  useEffect(() => { if (devMode) setSection('layout'); }, [devMode]);
   const setField = (key, value) =>
     onChange({ ...card, fields: { ...card.fields, [key]: value } });
   const setStyle = (key, value) =>
     onChange({ ...card, style: { ...card.style, [key]: value } });
 
   return (
-    <aside className="panel" aria-label="Card editor controls">
-      <h2>Design</h2>
-
+    <aside className="panel editor-panel" aria-label="Card editor controls">
+      <div className="inspector-heading"><div className="eyebrow">Inspector</div><h2>Make it yours.</h2></div>
+      <div className="inspector-tabs" role="group" aria-label="Editor controls">
+        {['content', 'style', 'layout'].map((tab) => <button key={tab} type="button" aria-pressed={section === tab} onClick={() => setSection(tab)}>{tab}</button>)}
+      </div>
+      <div hidden={section !== 'style'}>
       <h3>Template</h3>
       <div className="template-grid">
         {TEMPLATES.map((t) => (
@@ -50,7 +56,9 @@ export default function EditorSidebar({ card, onChange }) {
         ))}
       </div>
 
-      <h3>Card Details</h3>
+      </div>
+      <div hidden={section !== 'content'}>
+      <h3>Card details</h3>
       {TEXT_FIELDS.map(({ key, label, type = 'text', autoComplete }) => (
         <div className="field" key={key}>
           <label htmlFor={`field-${key}`}>{label}</label>
@@ -62,7 +70,9 @@ export default function EditorSidebar({ card, onChange }) {
         </div>
       ))}
 
-      <h3>Logo Icon</h3>
+      </div>
+      <div hidden={section !== 'style'}>
+      <h3>Logo icon</h3>
       <div className="icon-row">
         {LOGO_ICONS.map((icon) => (
           <button
@@ -108,7 +118,10 @@ export default function EditorSidebar({ card, onChange }) {
         />
       </div>
 
-      <h3>Box Model Spacing</h3>
+      </div>
+      <div hidden={section !== 'layout'}>
+      <h3>Box model spacing</h3>
+      <p className="inspector-note">Adjust the physical dimensions of the card. Switch on Dev Mode to examine every layer.</p>
       <Slider label="Padding" unit="rem" min={0.5} max={2.5} step={0.125}
         value={card.style.paddingRem} onChange={(v) => setStyle('paddingRem', v)} />
       <Slider label="Border width" unit="px" min={0} max={8} step={1}
@@ -117,6 +130,7 @@ export default function EditorSidebar({ card, onChange }) {
         value={card.style.borderRadiusRem} onChange={(v) => setStyle('borderRadiusRem', v)} />
       <Slider label="Margin" unit="rem" min={0} max={2.5} step={0.125}
         value={card.style.marginRem} onChange={(v) => setStyle('marginRem', v)} />
+      </div>
     </aside>
   );
 }

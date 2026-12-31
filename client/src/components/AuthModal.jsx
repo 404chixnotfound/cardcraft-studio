@@ -74,8 +74,9 @@ export default function AuthModal({ open, onClose, onAuthenticated, onGuest }) {
         <button type="button" className="modal-close" onClick={onClose} aria-label="Close">
           <X size={20} />
         </button>
-        <h2 id="auth-title">Welcome to CardCraft</h2>
-        <p className="sub">Save designs to your account library, or jump straight in as a guest.</p>
+        <div className="eyebrow">CardCraft / Your studio</div>
+        <h2 id="auth-title">Make it yours<span className="brand-period">.</span></h2>
+        <p className="sub">Keep your designs together, or create something new without an account.</p>
 
         <div className="auth-tabs" role="tablist" aria-label="Authentication">
           <button type="button" role="tab" aria-selected={tab === 'login'} onClick={() => setTab('login')}>Login</button>
