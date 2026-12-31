@@ -1,10 +1,10 @@
-export type TemplateId = 'swiss' | 'tech' | 'editorial' | 'gradient' | 'dark';
+export type TemplateId = 'swiss' | 'tech' | 'editorial' | 'gradient' | 'dark' | 'minimal';
 export interface BusinessCardDesign {
   title: string;
   templateId: TemplateId;
   fields: {
     name: string; role: string; company: string; phone: string; email: string;
-    website: string; logoIcon: string;
+    website: string; logoIcon: string; logoImage: string; photoImage: string;
   };
   style: {
     fontFamily: string; accentColor: string; borderRadiusRem: number;
@@ -13,6 +13,5 @@ export interface BusinessCardDesign {
   };
 }
 export interface CarouselItem {
-  id: TemplateId; name: string; mood: string; description: string;
-  card: BusinessCardDesign;
+  id: TemplateId; name: string; card: BusinessCardDesign;
 }

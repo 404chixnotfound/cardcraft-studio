@@ -3,11 +3,10 @@
 **Computer Science Group Project — Group 2, Question 8**
 *Module 4.3: CSS Box Model, Units & Display*
 
-A modern digital business card studio: pick from 5 templates, customise every
-detail, flip between front and back, save designs to your account (MongoDB) or
-as a guest (browser), print at true business-card size — and, hidden behind a
-subtle `</> Dev Mode` switch, a live **CSS Box Model X-Ray** that overlays the
-margin / border / padding / content layers directly on your card.
+Choose from six double-sided business card designs, edit the text and brand
+assets, then print both sides or save the sheet as a PDF. Account designs sync
+via MongoDB. Guests can save cards in their browser. The editor includes a
+**CSS Box Model X-Ray** with live measurements and an interactive diagram.
 
 ## Live deployment
 
@@ -44,8 +43,8 @@ npm install
 npm run dev               # http://localhost:5173
 ```
 
-Open http://localhost:5173, choose **Continue as Guest** (or create an
-account), pick a template, and design. In the Editor, press
+Open http://localhost:5173, choose a template, and edit the example details.
+Choose **Save design** to sign in or continue as a guest. In the Editor, press
 **Ctrl/Cmd + Shift + B** — or click `</> Dev Mode` — to reveal the X-Ray.
 
 > If the client runs somewhere other than `http://localhost:5173`, update
@@ -56,13 +55,13 @@ account), pick a template, and design. In the Editor, press
 
 | Area | Implementation |
 | --- | --- |
-| Templates | Swiss Minimalist, Modern Tech, Editorial Serif, Creative Gradient, Dark Executive (`client/src/styles/card.css`) |
-| Editor | Name, role, company, phone, email, website, logo icon, typography, accent colour, and padding / border / radius / margin sliders |
+| Templates | Forma, Botanica, Vector, Muse, Sterling, Outline (`client/src/styles/card.css`) |
+| Editor | Name, role, company, phone, email, website, logo, project photo in Forma, typography, accent colour, and padding / border / radius / margin sliders |
 | Card | `3.5 : 2` aspect ratio, `min(100%, 24rem)` width, smooth 3D front/back flip (`transform-style: preserve-3d`) |
 | Dev Mode Easter egg | `getComputedStyle()` X-Ray overlay + companion panel: concentric diagram, live px/rem readouts, layer functions, `border-box` vs `content-box` width math, root font-size slider (14–20px), copyable generated CSS |
 | Auth | Register / login with bcrypt-hashed passwords + JWT; one-click Guest Mode for frictionless demos |
 | My Cards | Save, reopen, duplicate, delete — MongoDB for accounts, `localStorage` for guests |
-| Print | `@media print` renders exactly one `3.5in × 2in` card |
+| Print | `@media print` renders a front and back at `3.5in × 2in` with crop marks on one sheet |
 
 ## How it maps to the rubric (Module 4.3)
 
@@ -112,14 +111,14 @@ cardcraft-studio/
 
 ## Suggested demo flow (presentation)
 
-1. Open Templates, pick **Modern Tech**, click *Use this template*.
+1. Open **Templates**, flip the **Forma** card, then click its preview to edit.
 2. Edit the name/role live; flip the card to show contact details on the back.
 3. Save as Guest, open **My Cards**, duplicate it, reopen the copy.
 4. Back in the Editor, press **Ctrl/Cmd + Shift + B**. Walk the four layers
    outside-in: margin → border → padding → content, reading the live values.
 5. Drag the **padding slider** — content shrinks, card width stays locked
    (`border-box`). Switch to **`content-box`** — now the card grows instead.
-6. Drag the **root font-size slider** to 20px: every `rem` value scales up.
+6. Drag the **root font-size slider** to 20px to see the effect on `rem` values.
 7. Copy the generated CSS, then **Print Card** to show the 3.5in × 2in output.
 
 ## Deploy it live (free stack)
@@ -189,7 +188,7 @@ appears under My Cards after a refresh. That's the full stack live.
 - **Login works but cards don't load** — check `CLIENT_ORIGIN` in
   `server/.env` matches the client's URL exactly.
 
-## Motion landing / UI integration
+## Frontend development
 
 The client uses Vite + React 18 and supports incremental TypeScript and
 Tailwind CSS 3.4. Existing JSX stays in place; TypeScript components are
@@ -209,19 +208,33 @@ checked with `npm run typecheck` in `client/`.
   that configuration can set up the CLI with `npx shadcn@latest init`;
   this repository already has its config and does not need reinitialization.
 
-The provided carousel's easing, perspective, rotation, depth and layered
-card geometry are adapted in `src/components/ui/3d-card-carousel.tsx`.
-It accepts a list of real business-card specimens and an onSelect callback.
-The native page scroll drives its finite sequence. Mouse parallax is local
-to the scene; touch uses normal page scrolling, and navigation buttons work
-without scrolling in reduced-motion mode. No bank-card videos, remote media,
-WebGL assets or extra animation library are needed. The same real card
-component is used for the editor, gallery and 3D showcase.
+Run `npm test`, `npm run typecheck` and `npm run build` in `client/` before
+deploying. The preview carousel, gallery, saved cards, editor, and print sheet
+all render `BusinessCard`. The hero accepts swipes, keyboard arrows and clicks.
+A tap brings the opposite side into view. Reduced motion follows the OS setting.
 
+The landing, editor and library use hash navigation. Use `#templates` to jump
+to the gallery, `#studio` to return to the editor or `#my-cards` for the library.
+The editor switches to the reverse when a contact field receives focus.
 
-## 2026-12-31 evening polish
+## Design data and assets
 
-- **Box Model X-Ray** is now a dotted-line showcase: each layer is an animated dotted/dashed outline with corner ticks, dimension arrows and edge-parked label chips — no colour wash over the card.
-- **Landing-first**: the 3D scroll deck is the hero; Editor / My Cards / Dev Mode / Account stay hidden behind the landing until you enter the studio.
-- **Company logo upload**: transparent PNG/SVG/WebP (auto-downscaled to ≤512px, alpha preserved) replaces the placeholder icon on both faces and saves with the card (guest + account).
-- **Print / PDF**: front and back on one sheet at true 3.5×2in with crop marks and exact colours.
+| Template | Stored ID | Example |
+| --- | --- | --- |
+| Forma | `swiss` | Architecture with replaceable project photo |
+| Botanica | `editorial` | Floral design |
+| Vector | `tech` | Technology |
+| Muse | `gradient` | Creative studio |
+| Sterling | `dark` | Legal services |
+| Outline | `minimal` | Consulting |
+
+The five original IDs still load. Existing saved fields and style values are
+preserved, and the new layouts apply when those cards are opened. New documents
+use fictional sample identities. Replace them before printing.
+
+The client bundles DM Sans and Instrument Serif via Fontsource. The generated
+villa, floral artwork and daylight texture live in `client/public/images/`.
+Logos are converted to transparent PNGs up to 512px. Custom photos are JPEGs up
+to 1120px. Both are stored with the card as data URLs. An empty photo field
+uses the built-in villa in Forma and `none` hides the image. Deploy the API
+update with the client to support photo storage and the new Outline ID.

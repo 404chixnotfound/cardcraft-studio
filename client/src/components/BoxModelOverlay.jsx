@@ -93,10 +93,13 @@ export function XRayLayers({ m }) {
         fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" />
     ));
   };
+  const outline = ({ x, y, w, h, rx }, layer) => (
+    <rect x={x} y={y} width={w} height={h} rx={rx} className={'xray-line xray-line-' + layer} />
+  );
   const chip = (x, y, anchor, color, text) => (
     <g className="xray-chip" transform={`translate(${x} ${y})`}>
-      <rect x={anchor === 'end' ? -text.length * 6.4 - 14 : anchor === 'middle' ? -(text.length * 6.4 + 14) / 2 : 0}
-        y="-11" width={text.length * 6.4 + 14} height="22" rx="11" fill="#171917" stroke={color} strokeWidth="1.5" />
+      <rect x={anchor === 'end' ? -text.length * 7.2 - 14 : anchor === 'middle' ? -(text.length * 7.2 + 14) / 2 : 0}
+        y="-11" width={text.length * 7.2 + 14} height="22" rx="11" fill="#171917" stroke={color} strokeWidth="1.5" />
       <text x={anchor === 'end' ? -7 : anchor === 'middle' ? 0 : 7} y="4" textAnchor={anchor === 'middle' ? 'middle' : anchor}
         fill="#f5f7ef" fontSize="10.5" fontWeight="700" fontFamily="ui-monospace, Consolas, monospace" letterSpacing="0.06em">
         {text}
@@ -117,16 +120,16 @@ export function XRayLayers({ m }) {
       {/* margin band dimension (left) + padding band dimension (right) */}
       {mg >= 8 && dimH(margin.x, border.x, midY, '#fb923c')}
       {pd >= 8 && dimH(padding.x + padding.w - pd, padding.x + padding.w, midY, '#4ade80')}
-      <rect {...margin} className="xray-line xray-line-margin" />
-      <rect {...border} className="xray-line xray-line-border" />
-      <rect {...padding} className="xray-line xray-line-padding" />
-      <rect {...content} className="xray-line xray-line-content" />
+      {outline(margin, 'margin')}
+      {outline(border, 'border')}
+      {outline(padding, 'padding')}
+      {outline(content, 'content')}
       {ticks(margin, '#fb923c')}
       {ticks(content, '#60a5fa')}
       {chip(margin.x, margin.y - 16, 'start', '#fb923c', `MARGIN ${Math.round(mg)}PX`)}
-      {chip(border.x + border.w, border.y - 16, 'end', '#facc15', `BORDER ${Math.round(bd)}PX`)}
-      {chip(padding.x, padding.y + padding.h + 18, 'start', '#4ade80', `PADDING ${Math.round(pd)}PX`)}
-      {chip(content.x + content.w, content.y + content.h + 18, 'end', '#60a5fa',
+      {chip(margin.x + margin.w, margin.y - 16, 'end', '#facc15', `BORDER ${Math.round(bd)}PX`)}
+      {chip(margin.x, margin.y + margin.h + 17, 'start', '#4ade80', `PADDING ${Math.round(pd)}PX`)}
+      {chip(margin.x + margin.w, margin.y + margin.h + 17, 'end', '#60a5fa',
         `CONTENT ${Math.round(m.contentW)}×${Math.round(m.contentH)}`)}
     </svg>
   );

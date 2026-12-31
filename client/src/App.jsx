@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
-import Navbar from './components/Navbar.jsx';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import Navbar, { Brand } from './components/Navbar.jsx';
 import AuthModal from './components/AuthModal.jsx';
 import Studio from './pages/Studio.jsx';
 import Templates from './pages/Templates.jsx';
 import MyCards from './pages/MyCards.jsx';
-import { freshCard, applyTemplate } from './lib/cardData.js';
+import { freshCard, newDesign } from './lib/cardData.js';
 import { api, loadGuestCards, saveGuestCards } from './lib/api.js';
 
 const AUTH_KEY = 'cardcraft.auth.v1';
@@ -20,9 +20,16 @@ function normalise(raw, source) {
   };
 }
 
+function currentView() {
+  const route = window.location.hash.slice(1);
+  return ['studio', 'my-cards'].includes(route) ? route : 'home';
+}
+
 export default function App() {
-  const [view, setView] = useState('templates');
-  const [card, setCard] = useState(() => freshCard());
+  const [view, setView] = useState(currentView);
+  const [card, setCard] = useState(() => newDesign());
+  const [dirty, setDirty] = useState(false);
+  const [documentKey, setDocumentKey] = useState(0);
   const [devMode, setDevMode] = useState(false);
   const [rootPx, setRootPx] = useState(16);
   const [authOpen, setAuthOpen] = useState(false);
@@ -35,35 +42,63 @@ export default function App() {
   const [toast, setToast] = useState(null);
   const [pendingSave, setPendingSave] = useState(false);
 
+  const timer = useRef(null);
+  const revision = useRef(0);
+  const session = useRef(0);
+
+  const openDesign = (next) => {
+    if (saving) return;
+    if (dirty && !window.confirm('Discard unsaved changes and open this design?')) return;
+    revision.current++;
+    setCard(next);
+    setDirty(false);
+    setDocumentKey(key => key + 1);
+    window.location.hash = 'studio';
+  };
+  const edit = (next) => {
+    revision.current++;
+    setDirty(true);
+    setCard(next);
+  };
   const showToast = useCallback((kind, message) => {
     setToast({ kind, message });
-    setTimeout(() => setToast(null), 4500);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setToast(null), 3200);
   }, []);
 
   // Restore a previous account session (JWT in localStorage).
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(AUTH_KEY));
-      if (saved?.user && saved?.token) {
+      if (saved?.user && (saved.token || saved.user.guest)) {
         setUser(saved.user);
         setToken(saved.token);
       }
     } catch { /* no saved session */ }
   }, []);
 
-  // Root font-size drives every rem in the app (Dev Mode demo).
   useEffect(() => {
-    document.documentElement.style.fontSize = `${rootPx}px`;
-  }, [rootPx]);
+    document.documentElement.style.fontSize = view === 'studio' && devMode ? rootPx + 'px' : '';
+  }, [view, devMode, rootPx]);
 
-  useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); }, [view]);
+  // Let native anchors handle movement within the landing page. When
+  // switching pages, wait until the new section is mounted before scrolling.
+  useEffect(() => {
+    const navigate = () => setView(currentView());
+    window.addEventListener('hashchange', navigate);
+    return () => window.removeEventListener('hashchange', navigate);
+  }, []);
+
+  useEffect(() => {
+    const section = document.getElementById(window.location.hash.slice(1));
+    if (section) section.scrollIntoView({ behavior: 'instant' });
+    else window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [view, documentKey]);
 
   const toggleDevMode = useCallback(() => {
-    setDevMode((on) => {
-      if (!on) setView('studio'); // the X-Ray lives on the editor canvas
-      return !on;
-    });
-  }, []);
+    if (view !== 'studio') window.location.hash = 'studio';
+    setDevMode(view !== 'studio' || !devMode);
+  }, [view, devMode]);
 
   // Easter egg shortcut: Ctrl/Cmd + Shift + B
   useEffect(() => {
@@ -82,16 +117,25 @@ export default function App() {
     let cancelled = false;
     (async () => {
       setCardsError('');
+      setLoadingCards(false);
       if (!user) { setSavedCards([]); return; }
       if (user.guest) {
         setSavedCards(loadGuestCards().map((c) => normalise(c, 'guest')));
         return;
       }
       if (!token) return;
+      setSavedCards([]);
       setLoadingCards(true);
       try {
         const { cards } = await api.listCards(token);
-        if (!cancelled) setSavedCards(cards.map((c) => normalise(c, 'api')));
+        if (!cancelled) {
+          // A save made while signing in can finish before this first list.
+          const loaded = cards.map(c => normalise(c, 'api'));
+          setSavedCards(current => {
+            const existing = new Set(current.map(c => c.id));
+            return [...current, ...loaded.filter(c => !existing.has(c.id))];
+          });
+        }
       } catch (err) {
         if (!cancelled) setCardsError(err.message);
       } finally {
@@ -102,8 +146,8 @@ export default function App() {
   }, [user, token]);
 
   const persistGuest = (cards) => {
-    setSavedCards(cards);
     saveGuestCards(cards);
+    setSavedCards(cards);
   };
 
   const saveCard = useCallback(async (authOverride) => {
@@ -113,10 +157,11 @@ export default function App() {
     if (!activeUser) {
       setPendingSave(true);
       setAuthOpen(true);
-      showToast('error', 'Log in to save to MongoDB, or continue as Guest to save in this browser.');
       return;
     }
 
+    const savedRevision = revision.current;
+    const activeSession = session.current;
     setSaving(true);
     try {
       if (activeUser.guest) {
@@ -125,7 +170,8 @@ export default function App() {
         const saved = normalise({ ...card, id, updatedAt: new Date().toISOString() }, 'guest');
         persistGuest([saved, ...existing.filter((c) => c.id !== id)]);
         setCard(saved);
-        showToast('success', 'Saved to My Cards (Guest Mode — this browser only).');
+        setDirty(false);
+        showToast('success', 'Saved to My cards on this device.');
       } else {
         const payload = {
           title: card.title, templateId: card.templateId,
@@ -134,13 +180,22 @@ export default function App() {
         const { card: stored } = card.source === 'api' && card.id
           ? await api.updateCard(activeToken, card.id, payload)
           : await api.createCard(activeToken, payload);
+        if (session.current !== activeSession) return;
         const saved = normalise(stored, 'api');
         setSavedCards((prev) => [saved, ...prev.filter((c) => c.id !== saved.id)]);
-        setCard(saved);
-        showToast('success', 'Saved to your account in MongoDB.');
+        // Keep any newer edits typed while the API request was in flight.
+        if (revision.current === savedRevision) {
+          setCard(saved);
+          setDirty(false);
+        } else {
+          setCard(current => ({ ...current, id: saved.id, source: saved.source }));
+        }
+        showToast('success', 'Saved to My cards.');
       }
     } catch (err) {
-      showToast('error', err.message);
+      showToast('error', err.name === 'QuotaExceededError'
+        ? 'This browser is out of space. Try a smaller image or save to an account.'
+        : err.message);
     } finally {
       setSaving(false);
       setPendingSave(false);
@@ -157,13 +212,15 @@ export default function App() {
 
   const handleGuest = () => {
     const guest = { name: 'Guest', email: '', guest: true };
+    localStorage.setItem(AUTH_KEY, JSON.stringify({ user: guest, token: null }));
     setUser(guest);
     setToken(null);
-    showToast('success', 'Guest Mode on — designs save in this browser.');
+    showToast('success', 'Guest designs are saved in this browser.');
     if (pendingSave) saveCard({ user: guest, token: null });
   };
 
   const handleLogout = () => {
+    session.current++;
     setUser(null);
     setToken(null);
     setSavedCards([]);
@@ -172,6 +229,7 @@ export default function App() {
   };
 
   const handleDuplicate = async (saved) => {
+    const activeSession = session.current;
     const copy = { ...structuredClone(saved), id: null, source: undefined, title: `${saved.title} (copy)` };
     try {
       if (user?.guest) {
@@ -181,6 +239,7 @@ export default function App() {
         const { card: stored } = await api.createCard(token, {
           title: copy.title, templateId: copy.templateId, fields: copy.fields, style: copy.style,
         });
+        if (session.current !== activeSession) return;
         setSavedCards((prev) => [normalise(stored, 'api'), ...prev]);
       }
       showToast('success', `Duplicated “${saved.title}”.`);
@@ -190,12 +249,14 @@ export default function App() {
   };
 
   const handleDelete = async (saved) => {
+    const activeSession = session.current;
     if (!window.confirm(`Delete “${saved.title}”? This cannot be undone.`)) return;
     try {
       if (saved.source === 'guest') {
         persistGuest(savedCards.filter((c) => c.id !== saved.id));
       } else if (token) {
         await api.deleteCard(token, saved.id);
+        if (session.current !== activeSession) return;
         setSavedCards((prev) => prev.filter((c) => c.id !== saved.id));
       }
       if (card.id === saved.id) setCard((c) => ({ ...c, id: null, source: undefined }));
@@ -208,29 +269,20 @@ export default function App() {
     <>
       <Navbar
         view={view}
-        onNavigate={setView}
-        devMode={devMode}
-        onToggleDevMode={toggleDevMode}
         user={user}
         onLoginClick={() => setAuthOpen(true)}
         onLogout={handleLogout}
       />
 
-      {view === 'templates' && (
-        <Templates
-          card={card}
-          onUseTemplate={(templateId) => {
-            setCard((c) => applyTemplate(c, templateId));
-            setView('studio');
-          }}
-        />
-      )}
+      {view === 'home' && <Templates onUseTemplate={id => openDesign(newDesign(id))} />}
 
       {view === 'studio' && (
         <Studio
           card={card}
-          onChange={setCard}
-          onNew={() => setCard(freshCard())}
+          key={documentKey}
+          onChange={edit}
+          onNew={() => openDesign(newDesign())}
+          onToggleDevMode={toggleDevMode}
           devMode={devMode}
           rootPx={rootPx}
           onRootPx={setRootPx}
@@ -245,30 +297,35 @@ export default function App() {
           user={user}
           loading={loadingCards}
           error={cardsError}
-          onOpen={(saved) => { setCard(structuredClone(saved)); setView('studio'); }}
+          onOpen={saved => openDesign(structuredClone(saved))}
           onDuplicate={handleDuplicate}
           onDelete={handleDelete}
           onLoginClick={() => setAuthOpen(true)}
-          onBrowseTemplates={() => setView('templates')}
+          onBrowseTemplates={() => { window.location.hash = 'templates'; }}
         />
       )}
 
-      {view !== 'studio' && <footer className="site-footer">
-        <span>CardCraft<span className="brand-period">.</span> <small>STUDIO</small></span>
-        <p>Designed for the details.</p>
-        <small>CS Group 2 · Question 8 / Module 4.3</small>
-      </footer>}
+      {view !== 'studio' && (
+        <footer className="site-footer">
+          <div className="container">
+            <Brand />
+            <small>CS Group 2 · Question 8 · Module 4.3</small>
+            <a href="#templates">Templates</a>
+            <a href="#studio">Open studio ↗</a>
+          </div>
+        </footer>
+      )}
 
       {toast && (
         <div className={`toast toast-global toast-${toast.kind}`} role="status">{toast.message}</div>
       )}
 
-      <AuthModal
-        open={authOpen}
+      {authOpen && <AuthModal
+        saving={pendingSave}
         onClose={() => { setAuthOpen(false); setPendingSave(false); }}
         onAuthenticated={handleAuthenticated}
         onGuest={handleGuest}
-      />
+      />}
     </>
   );
 }

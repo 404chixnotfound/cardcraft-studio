@@ -24,7 +24,7 @@ app.use(cors({
     return callback(new Error(`Origin ${origin} is not allowed by CORS.`));
   },
 }));
-app.use(express.json({ limit: '1mb' })); // room for a downscaled logo data URL
+app.use(express.json({ limit: '2mb' })); // room for a downscaled logo and photo
 
 app.get('/api/health', (req, res) => {
   res.json({

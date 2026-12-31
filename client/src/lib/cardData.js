@@ -1,98 +1,91 @@
-// Shared card data: templates, defaults, and the logo icon choices.
-// Kept in one place so the editor, gallery, and My Cards all agree.
-
+// Template IDs are persisted in existing collections. Artwork and presets
+// can evolve independently of the content someone has saved.
 export const TEMPLATES = [
-  { id: 'swiss', name: 'Swiss Minimalist', blurb: 'Crisp white, hairline border, bold alignment.' },
-  { id: 'tech', name: 'Modern Tech', blurb: 'Deep slate, electric stripe, monospace metadata.' },
-  { id: 'editorial', name: 'Editorial Serif', blurb: 'Warm cream paper with a serif display name.' },
-  { id: 'gradient', name: 'Creative Gradient', blurb: 'Vibrant gradient for creators.' },
-  { id: 'dark', name: 'Dark Executive', blurb: 'Charcoal with a gold/amber edge.' },
+  { id: 'swiss', name: 'Forma', category: 'Minimal', industry: 'Architecture', font: 'sans', accent: '#b56943' },
+  { id: 'editorial', name: 'Botanica', category: 'Classic', industry: 'Floral design', font: 'serif', accent: '#f1d6a1' },
+  { id: 'tech', name: 'Vector', category: 'Bold', industry: 'Technology', font: 'sans', accent: '#2456e8' },
+  { id: 'gradient', name: 'Muse', category: 'Bold', industry: 'Creative studio', font: 'geometric', accent: '#fa643c' },
+  { id: 'dark', name: 'Sterling', category: 'Classic', industry: 'Legal services', font: 'serif', accent: '#d8b986' },
+  { id: 'minimal', name: 'Outline', category: 'Minimal', industry: 'Consulting', font: 'sans', accent: '#3c584e' },
 ];
 
 export const FONT_OPTIONS = [
-  { id: 'sans', label: 'Modern Sans', stack: "Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" },
-  { id: 'serif', label: 'Editorial Serif', stack: "Georgia, 'Times New Roman', serif" },
-  { id: 'mono', label: 'Developer Mono', stack: "'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace" },
-  { id: 'geometric', label: 'Geometric', stack: "'Trebuchet MS', 'Segoe UI', system-ui, sans-serif" },
+  { id: 'sans', label: 'DM Sans', stack: "'DM Sans Variable', Arial, sans-serif" },
+  { id: 'serif', label: 'Instrument Serif', stack: "'Instrument Serif', Georgia, serif" },
+  { id: 'mono', label: 'Monospace', stack: "ui-monospace, 'Courier New', monospace" },
+  { id: 'geometric', label: 'Geometric', stack: "'Trebuchet MS', 'DM Sans Variable', sans-serif" },
 ];
 
-export const ACCENT_SWATCHES = ['#22d3ee', '#f59e0b', '#a78bfa', '#34d399', '#fb7185', '#f8fafc', '#111827'];
+export const ACCENT_SWATCHES = TEMPLATES.map(t => t.accent);
+export const DEFAULT_PHOTO = '/images/villa.webp';
 
-export const LOGO_ICONS = ['sparkles', 'code', 'zap', 'hexagon', 'feather', 'rocket', 'leaf', 'crown'];
-
-export const DEFAULT_CARD = {
-  title: 'Chibuike — Modern Tech',
-  templateId: 'tech',
-  fields: {
-    name: 'Chibuike',
-    role: 'Software Developer',
-    company: 'Chix.dev',
-    phone: '+234 800 000 0000',
-    email: 'chixemmy@gmail.com',
-    website: 'chix-dev.name.ng',
-    logoIcon: 'code',
-    logoImage: '', // company-uploaded transparent logo (data URL); overrides logoIcon
-  },
-  style: {
-    fontFamily: 'mono',
-    accentColor: '#c7f45c',
-    borderRadiusRem: .375,
-    paddingRem: 1.5,
-    borderWidthPx: 2,
-    marginRem: 1.25,
-    boxSizing: 'border-box',
-  },
+// Example identities are only used to start a new document.
+const EXAMPLES = {
+  swiss: ['Amara Okafor', 'Principal Architect', 'Forma Studio', 'amara', 'forma'],
+  editorial: ['Olivia Bell', 'Floral Designer', 'Bloom & Co.', 'olivia', 'bloomandco'],
+  tech: ['Tomi Adeyemi', 'Software Engineer', 'Vertex', 'tomi', 'vertex'],
+  gradient: ['Nina Park', 'Creative Director', 'Studio Muse', 'nina', 'studiomuse'],
+  dark: ['Daniel Cole', 'Managing Partner', 'Cole & Finch', 'daniel', 'colefinch'],
+  minimal: ['Evan Brooks', 'Strategy Consultant', 'Fieldwork', 'evan', 'fieldwork'],
 };
 
-// A fresh, deep copy so edits never mutate the default object.
-export function freshCard(overrides = {}) {
+export const getTemplate = id => TEMPLATES.find(t => t.id === id) || TEMPLATES[0];
+
+export function fontStack(fontId) {
+  return (FONT_OPTIONS.find(f => f.id === fontId) || FONT_OPTIONS[0]).stack;
+}
+
+function preset(template) {
+  return { fontFamily: template.font, accentColor: template.accent };
+}
+
+export function newDesign(id = 'swiss') {
+  const template = getTemplate(id);
+  const [name, role, company, handle, domain] = EXAMPLES[template.id];
   return {
-    ...structuredClone(DEFAULT_CARD),
-    ...overrides,
-    fields: { ...DEFAULT_CARD.fields, ...(overrides.fields || {}) },
-    style: { ...DEFAULT_CARD.style, ...(overrides.style || {}) },
+    title: name + ' — ' + template.name,
+    templateId: template.id,
+    fields: {
+      name, role, company, phone: '+234 800 555 0142',
+      email: handle + '@' + domain + '.example', website: domain + '.example',
+      logoIcon: 'template', logoImage: '', photoImage: '',
+    },
+    style: {
+      ...preset(template), borderRadiusRem: .2, paddingRem: 1.5,
+      borderWidthPx: 0, marginRem: 1.25, boxSizing: 'border-box',
+    },
   };
 }
 
-export function fontStack(fontId) {
-  return (FONT_OPTIONS.find((f) => f.id === fontId) || FONT_OPTIONS[0]).stack;
+// Older cards may be missing an image or spacing option. Never populate
+// missing contacts on a saved design with someone else's sample details.
+export function freshCard(raw) {
+  const base = newDesign(raw.templateId);
+  return {
+    ...base, ...raw,
+    fields: {
+      name: '', role: '', company: '', phone: '', email: '', website: '',
+      logoIcon: '', logoImage: '', photoImage: '', ...raw.fields,
+    },
+    style: { ...base.style, ...raw.style },
+  };
 }
 
-// Every template has a distinct art direction, with compatible existing IDs.
-// Applying a template preserves contact data and actual box-model dimensions.
-export const TEMPLATE_PRESETS = {
-  swiss: { fontFamily: 'sans', accentColor: '#ed4b36' },
-  tech: { fontFamily: 'mono', accentColor: '#c7f45c' },
-  editorial: { fontFamily: 'serif', accentColor: '#8b3e28' },
-  gradient: { fontFamily: 'geometric', accentColor: '#ffd65b' },
-  dark: { fontFamily: 'serif', accentColor: '#d4b077' },
-};
+export function changeDesign(card, changes) {
+  const next = { ...card, ...changes };
+  const autoTitle = (doc) => (doc.fields.name || 'Untitled') + ' — ' + getTemplate(doc.templateId).name;
+  if (card.title === autoTitle(card)) next.title = autoTitle(next);
+  return next;
+}
 
 export function applyTemplate(card, templateId) {
   if (card.templateId === templateId) return card;
-  const preset = TEMPLATE_PRESETS[templateId] || {};
-  const oldName = TEMPLATES.find(t => t.id === card.templateId)?.name;
-  const nextName = TEMPLATES.find(t => t.id === templateId)?.name;
-  const autoTitle = card.title === DEFAULT_CARD.title || card.title === 'Chibuike — Tech Card' || card.title === `${card.fields.name || 'Untitled'} — ${oldName}`;
-  return { ...card, templateId, ...(autoTitle && nextName ? { title: `${card.fields.name || 'Untitled'} — ${nextName}` } : {}), style: { ...card.style, ...preset } };
+  return changeDesign(card, {
+    templateId,
+    style: { ...card.style, ...preset(getTemplate(templateId)) },
+  });
 }
 
-// Fictional design specimens, not customer records or bank details.
-const SPECIMENS = [
-  ['swiss','Maya Chen','Brand Strategist','Index & Co.','hexagon','Structured / Minimal'],
-  ['tech','Alex Morgan','Product Engineer','Vector Systems','code','Digital / Precise'],
-  ['editorial','Evelyn Park','Art Director','North Studio','feather','Refined / Editorial'],
-  ['gradient','Riley James','Motion Designer','Prism Works','zap','Expressive / Creative'],
-  ['dark','Jordan Clarke','Managing Partner','Clarke & Co.','crown','Timeless / Executive'],
-];
-export const TEMPLATE_SPECIMENS = SPECIMENS.map(([id,name,role,company,logoIcon,mood]) => {
-  const template=TEMPLATES.find(t=>t.id===id);
-  return {
-    id, name:template.name, description:template.blurb, mood,
-    card: freshCard({
-      title:template.name, templateId:id,
-      fields:{ name,role,company,logoIcon,phone:'+1 202 555 0144',email:'hello@example.com',website:'example.com' },
-      style:{...TEMPLATE_PRESETS[id],paddingRem:1.25,borderRadiusRem:id==='gradient'?.65:.2,borderWidthPx:1,marginRem:0}
-    })
-  };
-});
+export const TEMPLATE_SPECIMENS = TEMPLATES.map(template => ({
+  ...template, card: newDesign(template.id),
+}));

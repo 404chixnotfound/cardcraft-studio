@@ -16,7 +16,7 @@ async function request(path, { method = 'GET', body, token } = {}) {
     });
   } catch {
     throw new Error(
-      'Could not reach the server. Start it with `npm run dev` in the server/ folder, or continue as Guest.'
+      'Could not connect. Try again shortly or continue as a guest.'
     );
   }
   const data = await res.json().catch(() => ({}));

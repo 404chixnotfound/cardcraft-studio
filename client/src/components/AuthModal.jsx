@@ -1,13 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { X, UserRound } from 'lucide-react';
 import { api } from '../lib/api.js';
 
 /**
- * Login / Create Account / Continue as Guest.
+ * Login / Create Account / Continue as guest.
  * Guest Mode lets evaluators test the studio + Dev Mode instantly;
  * guest cards save to localStorage instead of MongoDB.
  */
-export default function AuthModal({ open, onClose, onAuthenticated, onGuest }) {
+export default function AuthModal({ saving, onClose, onAuthenticated, onGuest }) {
+  const dialog = useRef(null);
   const [tab, setTab] = useState('login');
   const [form, setForm] = useState({ name: '', email: '', password: '' });
   const [errors, setErrors] = useState({});
@@ -15,13 +16,16 @@ export default function AuthModal({ open, onClose, onAuthenticated, onGuest }) {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (!open) return undefined;
-    const onKey = (e) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+    const node = dialog.current;
+    node.showModal();
+    return () => node.close();
+  }, []);
 
-  if (!open) return null;
+  const selectTab = next => {
+    setTab(next);
+    setErrors({});
+    setServerError('');
+  };
 
   const validate = () => {
     const next = {};
@@ -66,21 +70,19 @@ export default function AuthModal({ open, onClose, onAuthenticated, onGuest }) {
   );
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div
-        className="modal" role="dialog" aria-modal="true" aria-labelledby="auth-title"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <dialog ref={dialog} className="modal" aria-labelledby="auth-title" onCancel={onClose}
+      onClick={event => { if (event.target === dialog.current) onClose(); }}>
+      <div className="modal-body">
         <button type="button" className="modal-close" onClick={onClose} aria-label="Close">
           <X size={20} />
         </button>
-        <div className="eyebrow">CardCraft / Your studio</div>
-        <h2 id="auth-title">Make it yours<span className="brand-period">.</span></h2>
-        <p className="sub">Keep your designs together, or create something new without an account.</p>
+        <div className="eyebrow">CardCraft</div>
+        <h2 id="auth-title">{saving ? 'Save your design' : 'Your account'}</h2>
+        <p className="sub">Log in to access your cards on any device.</p>
 
         <div className="auth-tabs" role="tablist" aria-label="Authentication">
-          <button type="button" role="tab" aria-selected={tab === 'login'} onClick={() => setTab('login')}>Login</button>
-          <button type="button" role="tab" aria-selected={tab === 'register'} onClick={() => setTab('register')}>Create Account</button>
+          <button type="button" role="tab" aria-selected={tab === 'login'} onClick={() => selectTab('login')}>Log in</button>
+          <button type="button" role="tab" aria-selected={tab === 'register'} onClick={() => selectTab('register')}>Create account</button>
         </div>
 
         {serverError && <div className="form-error" role="alert">{serverError}</div>}
@@ -102,10 +104,10 @@ export default function AuthModal({ open, onClose, onAuthenticated, onGuest }) {
           type="button" className="btn btn-ghost"
           onClick={() => { onGuest(); onClose(); }}
         >
-          <UserRound size={16} aria-hidden="true" /> Continue as Guest
+          <UserRound size={16} aria-hidden="true" /> Continue as guest
         </button>
-        <p className="guest-note">Guest cards are saved in this browser only — no account needed to demo.</p>
+        <p className="guest-note">Guest cards stay in this browser.</p>
       </div>
-    </div>
+    </dialog>
   );
 }

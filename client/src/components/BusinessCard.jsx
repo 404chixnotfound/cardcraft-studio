@@ -1,93 +1,122 @@
 import { forwardRef } from 'react';
-import {
-  Sparkles, Code2, Zap, Hexagon, Feather, Rocket, Leaf, Crown,
-  Phone, Mail, Globe,
-} from 'lucide-react';
-import { fontStack } from '../lib/cardData.js';
+import { Globe, Landmark, Mail, Phone, Sun } from 'lucide-react';
+import { DEFAULT_PHOTO, fontStack } from '../lib/cardData.js';
 
-const ICONS = {
-  sparkles: Sparkles, code: Code2, zap: Zap, hexagon: Hexagon,
-  feather: Feather, rocket: Rocket, leaf: Leaf, crown: Crown,
-};
-
-export function LogoIcon({ name, size = 22 }) {
-  const Icon = ICONS[name] || Sparkles;
-  return <Icon size={size} strokeWidth={2.2} aria-hidden="true" />;
+// Marks are optional parts of each design. Uploading a logo replaces the
+// mark on both faces. Older cards without a mark stay unbranded.
+function Mark({ fields, template }) {
+  if (fields.logoImage) return <img className="card-logo" src={fields.logoImage} alt="" />;
+  if (fields.logoIcon !== 'template') return null;
+  if (template === 'dark') return <Landmark className="card-symbol" strokeWidth={1.2} />;
+  if (template === 'gradient') return <Sun className="card-symbol" strokeWidth={2.5} />;
+  const shapes = {
+    swiss: 'M1 11 16 2v30H1zm18-9 14 8v22h-5V13l-4-2v21h-5z',
+    tech: 'M0 4h9l8 16L25 4h9L20 31h-6zm13 0h8l-4 9z',
+    minimal: 'M1 3h32v6H1zm0 10h22v6H1zm0 10h12v6H1z',
+  };
+  return shapes[template] ? (
+    <svg viewBox="0 0 34 34" className="card-symbol" aria-hidden="true">
+      <path d={shapes[template]} fill="currentColor" />
+    </svg>
+  ) : null;
 }
 
-/**
- * The flippable business card.
- * The outer .business-card node is forwarded as `ref` so Dev Mode
- * can measure it with getComputedStyle() (see BoxModelOverlay.jsx).
- * Editor-driven box values are applied inline on purpose: the
- * X-Ray overlay then reads the exact live padding/border/margin.
- */
-/** @type {import("react").ForwardRefExoticComponent<{ card: import("../lib/card-types").BusinessCardDesign; flipped?: boolean } & import("react").RefAttributes<HTMLElement>>} */
-/** Company logo: an uploaded transparent image wins over the icon set. */
-export function CardLogo({ fields }) {
-  // No placeholder logo design: only a company-uploaded logo appears.
-  if (!fields.logoImage) return null;
+function Elevation() {
   return (
-    <span className="card-logo has-image">
-      <img src={fields.logoImage} alt={`${fields.company || 'Company'} logo`} />
-    </span>
+    <svg className="elevation" viewBox="0 0 220 220" fill="none" stroke="currentColor" strokeWidth=".85" aria-hidden="true">
+      <path d="M10 223V124L138 52l92 43M138 52v176m-128-92 118-66v158M10 185l118-64M23 180v-39l97-54v38m-87 49v-28l87-48m-58 60v-27m31 11v-29M0 218l85-46 140 59M85 172v53m53-106 90 43m-90-92 92 44m-83-39v37l84 39m-94 2 91 44M82 83V46L176 0l55 26M176 0v69m-78 5V54l69-36v48M82 57l94-47 56 27"/>
+      {Array.from({length: 12}, (_, i) => <path key={i} d={`M${154 + 6*i} ${82 + 2.9*i}v33`} />)}
+    </svg>
   );
 }
 
-const BusinessCard = forwardRef(function BusinessCard({ card, flipped = false, face = null }, ref) {
-  const { templateId, fields, style } = card;
+function Brand({ fields, template }) {
+  return (
+    <div className="card-brand">
+      <Mark fields={fields} template={template} />
+      <span className="card-company" style={fit(fields.company, 13)}>{fields.company}</span>
+    </div>
+  );
+}
 
+// Keep the visual hierarchy for long names without truncating the data.
+function fit(text = '', typical) {
+  return { '--fit': Math.min(1, Math.max(.48, typical / Math.max(1, text.length))) };
+}
+
+function Identity({ fields }) {
+  return (
+    <div className="card-identity">
+      <span className="card-rule" />
+      <div className="card-name" style={fit(fields.name, 14)}>{fields.name || 'Your name'}</div>
+      {fields.role && <div className="card-role" style={fit(fields.role, 22)}>{fields.role}</div>}
+    </div>
+  );
+}
+
+function Contacts({ fields, template }) {
+  const length = { swiss: 22, dark: 26, editorial: 29 }[template] || 38;
+  return (
+    <div className="card-contact">
+      {[[Phone, fields.phone], [Mail, fields.email], [Globe, fields.website]].map(([Icon, value], i) =>
+        value && <div key={i} style={fit(value, length)}><Icon aria-hidden="true" /><span>{value}</span></div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Keep a real, measurable box around the rotating faces. The print sheet
+ * and the hero can request a single flat face without a 3D transform.
+ * @type {import('react').ForwardRefExoticComponent<{
+ *   card: import('../lib/card-types').BusinessCardDesign,
+ *   flipped?: boolean, face?: 'front' | 'back', preview?: boolean
+ * } & import('react').RefAttributes<HTMLElement>>}
+ */
+const BusinessCard = forwardRef(function BusinessCard({ card, flipped = false, face, preview = false }, ref) {
+  const { templateId, fields, style } = card;
+  const back = face ? face === 'back' : flipped;
+  const withPhoto = templateId === 'swiss' && fields.photoImage !== 'none';
   const boxStyle = {
     '--card-accent': style.accentColor,
-    '--card-radius': `${style.borderRadiusRem}rem`,
+    '--card-padding': preview || face ? style.paddingRem / 24 * 100 + '%' : style.paddingRem + 'rem',
+    '--card-radius': style.borderRadiusRem + 'rem',
     fontFamily: fontStack(style.fontFamily),
-    paddingBlock: `${style.paddingRem}rem`,
-    paddingInline: `${style.paddingRem}rem`,
-    borderWidth: `${style.borderWidthPx}px`,
-    borderRadius: `${style.borderRadiusRem}rem`,
-    marginBlock: `${style.marginRem}rem`,
-    marginInline: `${style.marginRem}rem`,
-    boxSizing: style.boxSizing,
+    borderWidth: style.borderWidthPx + 'px',
+    margin: preview || face ? 0 : style.marginRem + 'rem',
+    boxSizing: preview || face ? 'border-box' : style.boxSizing,
   };
+  const classes = [
+    'business-card', 'template-' + templateId, 'font-' + style.fontFamily,
+    preview && 'card-sample', face && 'single-face', flipped && !face && 'is-flipped',
+    withPhoto && 'with-photo',
+  ].filter(Boolean).join(' ');
 
   return (
-    <article
-      ref={ref}
-      className={`business-card template-${templateId}${flipped && !face ? ' is-flipped' : ''}${face ? ` face-${face}` : ''}`}
-      style={boxStyle}
-      aria-label={`Business card for ${fields.name}, ${flipped ? 'back' : 'front'} side`}
-    >
+    <article ref={ref} className={classes} style={boxStyle}
+      aria-label={`Business card for ${fields.name}, ${back ? 'back' : 'front'} side`}>
       <div className="card-flip">
-        {/* Front: identity */}
-        <div className="card-face card-front" aria-hidden={flipped}>
-          <div className="card-ornament" aria-hidden="true" />
-          <div className="card-top">
-            <CardLogo fields={fields} />
-            <span className="card-company">{fields.company}</span>
-          </div>
-          <div className="card-identity">
-            <div className="card-rule" />
-            <h3 className="card-name">{fields.name || 'Your Name'}</h3>
-            <p className="card-role">{fields.role || 'Your role'}</p>
-          </div>
-        </div>
-
-        {/* Back: contact summary */}
-        <div className="card-face card-back" aria-hidden={!flipped}>
-          <div className="card-ornament" aria-hidden="true" />
-          <div className="card-top">
-            <div>
-              <h3 className="card-name">{fields.name || 'Your Name'}</h3>
-              <p className="card-role">{fields.role} · {fields.company}</p>
+        {face !== 'back' && (
+          <div className="card-face card-front" aria-hidden={back}>
+            {withPhoto && <img className="card-photo" alt="" src={fields.photoImage || DEFAULT_PHOTO} />}
+            <div className="card-layout">
+              <Brand fields={fields} template={templateId} />
+              <Identity fields={fields} />
             </div>
-            <CardLogo fields={fields} />
           </div>
-          <div className="card-contact">
-            {fields.phone && <span><Phone size={14} /> {fields.phone}</span>}
-            {fields.email && <span><Mail size={14} /> {fields.email}</span>}
-            {fields.website && <span><Globe size={14} /> {fields.website}</span>}
+        )}
+        {face !== 'front' && (
+          <div className="card-face card-back" aria-hidden={!back}>
+            {templateId === 'swiss' && <Elevation />}
+            <div className="card-layout">
+              <div className="card-back-top">
+                <Identity fields={fields} />
+                <Brand fields={fields} template={templateId} />
+              </div>
+              <Contacts fields={fields} template={templateId} />
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </article>
   );
