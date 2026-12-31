@@ -538,3 +538,4 @@ input[type='range'] { width:100%; accent-color:var(--accent); }
 .deck-axis { background:#17191714; }
 .deck-scene-label { color:#6a7263; }
 .deck-thickness { background:#c9cfc0; border-color:#aab39e; }
+.hero-deck-note { position:relative; z-index:3; padding-bottom:2.75rem; }
