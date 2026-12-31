@@ -539,3 +539,21 @@ input[type='range'] { width:100%; accent-color:var(--accent); }
 .deck-scene-label { color:#6a7263; }
 .deck-thickness { background:#c9cfc0; border-color:#aab39e; }
 .hero-deck-note { position:relative; z-index:3; padding-bottom:2.75rem; }
+
+/* Mobile rescue: contain the 3D deck so cards never spill over copy */
+@media(max-width:48rem) {
+  .hero-deck-note { justify-content:center; padding-bottom:1rem; }
+  .hero-deck-note > span:first-child, .hero-deck-note > span:last-child { display:none; }
+  .scroll-deck { scroll-margin-top:4.2rem; }
+  .scroll-deck-sticky { top:4.2rem; height:calc(100svh - 4.2rem); padding:.75rem 1rem 1rem; gap:.5rem; }
+  .deck-copy h2 { font-size:clamp(1.7rem,7.5vw,2.4rem); }
+  .deck-details h3 { font-size:1.05rem; margin:.15rem 0; }
+  .deck-details p { font-size:.78rem; }
+  .deck-scene { overflow:hidden; border-radius:1rem; background:radial-gradient(ellipse at center,#e2e8d4 0%,#ecefe3 55%,#f2f3f0 100%); }
+  .deck-guide { display:none; }
+  .deck-scene-label { bottom:.6rem; left:.8rem; right:.8rem; }
+  .motion-hero-type h1 { font-size:clamp(2.6rem,11.5vw,4rem); }
+  .navbar-landing .enter-studio { padding:.55rem .8rem; font-size:.78rem; white-space:nowrap; }
+  .xray-line { stroke-width:4; }
+}
+@media(max-width:48rem) { .deck-scene-label { display:none; } }

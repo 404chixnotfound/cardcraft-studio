@@ -72,7 +72,7 @@ export function CardScrollCarousel({ cards, className = '', onSelect }: Carousel
     const scene = sceneRef.current;
     if (!scene) return;
     const measure = () => {
-      const w = Math.max(160, Math.min(560, scene.clientWidth * .8, scene.clientHeight * 1.05));
+      const w = Math.max(150, Math.min(560, scene.clientWidth * (scene.clientWidth < 640 ? .72 : .8), scene.clientHeight * 1.05));
       setMetrics({ w, h: w / 1.75 });
     };
     const ro = new ResizeObserver(measure);
@@ -101,7 +101,7 @@ export function CardScrollCarousel({ cards, className = '', onSelect }: Carousel
       if (idx !== lastActive) { lastActive = idx; setActive(idx); }
       const h = scene.clientHeight;
       const D = 1350;
-      const centerZ = Math.min(275, Math.max(120, scene.clientWidth * .42));
+      const centerZ = scene.clientWidth < 640 ? Math.min(110, Math.max(50, scene.clientWidth * .26)) : Math.min(275, Math.max(120, scene.clientWidth * .42));
       const gap = Math.max(15, metrics.h * .14);
       for (let i = 0; i < cards.length; i++) {
         const el = cardRefs.current[i];
