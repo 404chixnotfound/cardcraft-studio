@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { TEMPLATES, FONT_OPTIONS, ACCENT_SWATCHES, LOGO_ICONS, applyTemplate } from '../lib/cardData.js';
-import { LogoIcon } from './BusinessCard.jsx';
+import { Upload } from 'lucide-react';
+import { TEMPLATES, FONT_OPTIONS, ACCENT_SWATCHES, applyTemplate } from '../lib/cardData.js';
 
 const TEXT_FIELDS = [
   { key: 'name', label: 'Full Name', autoComplete: 'name' },
@@ -105,7 +105,7 @@ export default function EditorSidebar({ card, onChange, devMode }) {
           <span className="logo-preview">
             {card.fields.logoImage
               ? <img src={card.fields.logoImage} alt="Your uploaded logo" />
-              : <LogoIcon name={card.fields.logoIcon} size={26} />}
+              : <Upload size={24} aria-hidden="true" />}
           </span>
           <span className="logo-drop-text">
             <strong>{card.fields.logoImage ? 'Replace logo' : 'Upload your logo'}</strong>
@@ -116,22 +116,9 @@ export default function EditorSidebar({ card, onChange, devMode }) {
         {card.fields.logoImage && (
           <button type="button" className="btn btn-ghost logo-remove"
             onClick={() => setField('logoImage', '')}>
-            Remove logo, use an icon instead
+            Remove logo
           </button>
         )}
-      </div>
-      <h3>Or pick a logo icon</h3>
-      <div className="icon-row">
-        {LOGO_ICONS.map((icon) => (
-          <button
-            key={icon} type="button" className="icon-pick"
-            aria-pressed={card.fields.logoIcon === icon}
-            aria-label={`Logo icon: ${icon}`}
-            onClick={() => setField('logoIcon', icon)}
-          >
-            <LogoIcon name={icon} size={18} />
-          </button>
-        ))}
       </div>
 
       <h3>Typography</h3>

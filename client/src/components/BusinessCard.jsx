@@ -24,15 +24,14 @@ export function LogoIcon({ name, size = 22 }) {
  */
 /** @type {import("react").ForwardRefExoticComponent<{ card: import("../lib/card-types").BusinessCardDesign; flipped?: boolean } & import("react").RefAttributes<HTMLElement>>} */
 /** Company logo: an uploaded transparent image wins over the icon set. */
-export function CardLogo({ fields, size = 22 }) {
-  if (fields.logoImage) {
-    return (
-      <span className="card-logo has-image">
-        <img src={fields.logoImage} alt={`${fields.company || 'Company'} logo`} />
-      </span>
-    );
-  }
-  return <span className="card-logo"><LogoIcon name={fields.logoIcon} size={size} /></span>;
+export function CardLogo({ fields }) {
+  // No placeholder logo design: only a company-uploaded logo appears.
+  if (!fields.logoImage) return null;
+  return (
+    <span className="card-logo has-image">
+      <img src={fields.logoImage} alt={`${fields.company || 'Company'} logo`} />
+    </span>
+  );
 }
 
 const BusinessCard = forwardRef(function BusinessCard({ card, flipped = false, face = null }, ref) {
@@ -81,7 +80,7 @@ const BusinessCard = forwardRef(function BusinessCard({ card, flipped = false, f
               <h3 className="card-name">{fields.name || 'Your Name'}</h3>
               <p className="card-role">{fields.role} · {fields.company}</p>
             </div>
-            <CardLogo fields={fields} size={20} />
+            <CardLogo fields={fields} />
           </div>
           <div className="card-contact">
             {fields.phone && <span><Phone size={14} /> {fields.phone}</span>}

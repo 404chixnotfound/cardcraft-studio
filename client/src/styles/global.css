@@ -518,3 +518,23 @@ input[type='range'] { width:100%; accent-color:var(--accent); }
   .print-only .face-front .card-back, .print-only .face-back .card-front { display:none !important; }
   .print-only .face-back .card-back { transform:none !important; }
 }
+
+/* Hero deck integrated into the landing — no isolated dark box.
+   The 3D cards float on the same paper as the headline above them. */
+.scroll-deck { background:transparent; color:var(--motion-ink); }
+.scroll-deck-sticky { padding-top:clamp(.5rem,2vw,1.5rem); }
+.deck-copy h2 span { color:#729931; }
+.deck-number { color:#5f8128; }
+.deck-details p { color:#5c6558; }
+.deck-copy .motion-button { background:var(--motion-ink); color:#fff; border-color:var(--motion-ink); }
+.deck-copy .motion-button:hover { background:var(--motion-green); color:var(--motion-ink); }
+.deck-nav > button { border-color:#17191733; color:var(--motion-ink); }
+.deck-nav > button:hover:not(:disabled) { background:var(--motion-green); color:var(--motion-ink); }
+.deck-dots button::after { background:#1719172e; }
+.deck-dots button[aria-current='true']::after { background:#729931; }
+.deck-scene { border:0; border-radius:0; background:radial-gradient(ellipse at center,#dfe6d2 0%,#e9ede0 45%,transparent 75%); overflow:visible; }
+.deck-scene::before { background:repeating-linear-gradient(90deg,#1719170d 0 1px,transparent 1px 2rem),repeating-linear-gradient(0deg,#1719170d 0 1px,transparent 1px 2rem); }
+.deck-guide { color:#6a7263; }
+.deck-axis { background:#17191714; }
+.deck-scene-label { color:#6a7263; }
+.deck-thickness { background:#c9cfc0; border-color:#aab39e; }
