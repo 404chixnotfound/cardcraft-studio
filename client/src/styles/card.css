@@ -1,0 +1,95 @@
+/* ============================================================
+   The business card itself — plain, inspectable CSS.
+   This is the element Dev Mode measures with getComputedStyle().
+
+   Box Model on this element:
+     content  = the text/logo area (width × height)
+     padding  = padding-block / padding-inline  (rem, from editor)
+     border   = border-width + border-radius    (px / rem, editor)
+     margin   = margin-block / margin-inline    (rem, from editor)
+   Declared width: min(100%, 24rem), aspect-ratio 3.5 / 2.
+   ============================================================ */
+
+.business-card {
+  inline-size: min(100%, 24rem);
+  aspect-ratio: 3.5 / 2;
+  /* padding, border-width, border-radius, margin, box-sizing and
+     font-family are set inline from editor state (see BusinessCard.jsx)
+     so the X-Ray overlay reads real, live values. */
+  border-style: solid;
+  position: relative;
+  box-shadow: 0 1.25rem 2.5rem rgb(0 0 0 / 0.4);
+  perspective: 75rem;
+  flex: none;
+}
+
+.card-flip {
+  position: relative;
+  inline-size: 100%;
+  block-size: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.business-card.is-flipped .card-flip { transform: rotateY(180deg); }
+
+.card-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+  border-radius: var(--card-radius, 1rem);
+}
+.card-back { transform: rotateY(180deg); }
+
+.card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.card-logo {
+  display: grid; place-items: center;
+  inline-size: 2.75rem; block-size: 2.75rem; border-radius: 0.75rem;
+  background: var(--card-accent); color: #0b1220; flex: none;
+}
+.card-company { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.75; text-align: end; }
+.card-name { font-size: 1.625rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; margin: 0; overflow-wrap: anywhere; }
+.card-role { font-size: 0.875rem; font-weight: 600; color: var(--card-accent); margin-block-start: 0.25rem; }
+.card-rule { block-size: 0.1875rem; inline-size: 3rem; border-radius: 999px; background: var(--card-accent); margin-block-end: 0.75rem; }
+.card-contact { display: grid; gap: 0.375rem; font-size: 0.8125rem; }
+.card-contact span { display: inline-flex; align-items: center; gap: 0.5rem; overflow-wrap: anywhere; }
+.card-contact svg { flex: none; opacity: 0.75; }
+.card-back .card-name { font-size: 1.125rem; }
+
+/* ---------- Template 1: Swiss Minimalist ---------- */
+.template-swiss { background: #ffffff; color: #111827; border-color: #e5e7eb; }
+.template-swiss .card-name { text-transform: uppercase; letter-spacing: -0.01em; }
+.template-swiss .card-logo { background: #111827; color: #fff; border-radius: 0.25rem; }
+
+/* ---------- Template 2: Modern Tech ---------- */
+.template-tech {
+  background:
+    linear-gradient(90deg, var(--card-accent) 0 0.375rem, transparent 0.375rem),
+    linear-gradient(150deg, #16233c, #0f172a 60%);
+  color: #e2e8f0; border-color: #24365a;
+}
+.template-tech .card-contact, .template-tech .card-company { font-family: ui-monospace, Consolas, monospace; }
+
+/* ---------- Template 3: Editorial Serif ---------- */
+.template-editorial { background: #f7f0e1; color: #3f2f1d; border-color: #e3d3b8; }
+.template-editorial .card-name { font-family: Georgia, 'Times New Roman', serif; font-weight: 600; font-size: 1.875rem; }
+.template-editorial .card-logo { background: transparent; border: 1px solid currentColor; color: #7c5a2e; border-radius: 50%; }
+.template-editorial .card-role { color: #7c5a2e; font-style: italic; }
+
+/* ---------- Template 4: Creative Gradient ---------- */
+.template-gradient {
+  background: linear-gradient(135deg, #6366f1 0%, #a855f7 45%, #ec4899 75%, #f59e0b 115%);
+  color: #ffffff; border-color: rgb(255 255 255 / 0.35);
+}
+.template-gradient .card-logo { background: rgb(255 255 255 / 0.92); color: #7c3aed; }
+.template-gradient .card-role, .template-gradient .card-rule { color: #fff; background: #fff; }
+.template-gradient .card-role { background: transparent; }
+
+/* ---------- Template 5: Dark Executive ---------- */
+.template-dark { background: linear-gradient(160deg, #232323, #101010 65%); color: #f5f0e6; border-color: rgb(245 158 11 / 0.65); }
+.template-dark .card-logo { background: transparent; border: 1px solid rgb(245 158 11 / 0.8); color: #f59e0b; }
+.template-dark .card-company { color: #f59e0b; }

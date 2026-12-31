@@ -1,0 +1,12 @@
+# Alternative frontend host (Netlify) — use this OR Vercel, not both.
+# In Netlify: Add new site → Import an existing project → pick the repo.
+# Set VITE_API_URL in Site settings → Environment variables.
+[build]
+  base = "client"
+  command = "npm run build"
+  publish = "dist"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

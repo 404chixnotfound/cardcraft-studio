@@ -1,0 +1,21 @@
+# Render Blueprint — deploys the Express API as a free web service.
+# In Render: New → Blueprint → connect the GitHub repo containing this file.
+# You will be prompted for MONGO_URI and CLIENT_ORIGIN during setup.
+services:
+  - type: web
+    name: cardcraft-studio-api
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: MONGO_URI
+        sync: false # paste your MongoDB Atlas connection string
+      - key: JWT_SECRET
+        generateValue: true # Render generates a strong random secret
+      - key: CLIENT_ORIGIN
+        sync: false # e.g. https://cardcraft-studio.vercel.app
