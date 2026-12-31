@@ -9,6 +9,17 @@ as a guest (browser), print at true business-card size — and, hidden behind a
 subtle `</> Dev Mode` switch, a live **CSS Box Model X-Ray** that overlays the
 margin / border / padding / content layers directly on your card.
 
+## Live deployment
+
+- **App:** https://cardcraft-studio-kappa.vercel.app
+- **API:** https://cardcraft-studio-api.onrender.com (`/api/health` for status)
+- **Database:** MongoDB Atlas free cluster (`cardcraft-cluster`, AWS Ireland)
+- **Source:** https://github.com/404chixnotfound/cardcraft-studio
+
+Frontend on Vercel (Hobby), API on Render (free web service — sleeps after
+~15 idle minutes, wakes in about a minute), database on Atlas (free M0).
+Pushing to `main` redeploys both the frontend and the API automatically.
+
 ## Run it locally
 
 You need [Node.js](https://nodejs.org) 18+ and, for accounts, MongoDB
