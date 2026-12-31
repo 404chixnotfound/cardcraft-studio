@@ -29,6 +29,30 @@ function Slider({ label, value, min, max, step, unit, onChange }) {
 
 export default function EditorSidebar({ card, onChange, devMode }) {
   const [section, setSection] = useState('content');
+  const [logoError, setLogoError] = useState('');
+
+  // Read the logo, downscale to <=512px on a transparent canvas (so the
+  // alpha channel survives), and store it as a data URL on the card.
+  const handleLogoFile = (file) => {
+    setLogoError('');
+    if (!file) return;
+    if (!file.type.startsWith('image/')) { setLogoError('That file is not an image.'); return; }
+    if (file.size > 8 * 1024 * 1024) { setLogoError('Logo is over 8 MB — please use a smaller file.'); return; }
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const iw = img.naturalWidth || 512, ih = img.naturalHeight || 512;
+      const scale = Math.min(1, 512 / Math.max(iw, ih));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(iw * scale));
+      canvas.height = Math.max(1, Math.round(ih * scale));
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      setField('logoImage', canvas.toDataURL('image/png'));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); setLogoError('Could not read that image — try a PNG or SVG.'); };
+    img.src = url;
+  };
   useEffect(() => { if (devMode) setSection('layout'); }, [devMode]);
   const setField = (key, value) =>
     onChange({ ...card, fields: { ...card.fields, [key]: value } });
@@ -72,7 +96,31 @@ export default function EditorSidebar({ card, onChange, devMode }) {
 
       </div>
       <div hidden={section !== 'style'}>
-      <h3>Logo icon</h3>
+      <h3>Company logo</h3>
+      <div className="logo-upload">
+        <label className="logo-drop">
+          <input type="file" accept="image/png,image/svg+xml,image/webp,image/jpeg"
+            aria-label="Upload your company logo"
+            onChange={(e) => { handleLogoFile(e.target.files?.[0]); e.target.value = ''; }} />
+          <span className="logo-preview">
+            {card.fields.logoImage
+              ? <img src={card.fields.logoImage} alt="Your uploaded logo" />
+              : <LogoIcon name={card.fields.logoIcon} size={26} />}
+          </span>
+          <span className="logo-drop-text">
+            <strong>{card.fields.logoImage ? 'Replace logo' : 'Upload your logo'}</strong>
+            <small>Transparent PNG or SVG works best — it sits on the card with no box around it. Big files are shrunk automatically.</small>
+          </span>
+        </label>
+        {logoError && <p className="form-error" role="alert">{logoError}</p>}
+        {card.fields.logoImage && (
+          <button type="button" className="btn btn-ghost logo-remove"
+            onClick={() => setField('logoImage', '')}>
+            Remove logo, use an icon instead
+          </button>
+        )}
+      </div>
+      <h3>Or pick a logo icon</h3>
       <div className="icon-row">
         {LOGO_ICONS.map((icon) => (
           <button

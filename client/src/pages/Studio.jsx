@@ -23,7 +23,7 @@ export default function Studio({ card, onChange, onNew, devMode, rootPx, onRootP
           </div>
           <div className="workspace-actions">
             <button type="button" className="btn btn-ghost" onClick={onNew}><FilePlus2 size={17} /> New</button>
-            <button type="button" className="btn" onClick={() => window.print()}><Printer size={17} /> Print</button>
+            <button type="button" className="btn" onClick={() => window.print()}><Printer size={17} /> Print / PDF</button>
             <button type="button" className="btn btn-primary" onClick={onSave} disabled={saving}><Save size={17} /> {saving ? 'Saving…' : 'Save design'}</button>
           </div>
         </header>
@@ -55,7 +55,20 @@ export default function Studio({ card, onChange, onNew, devMode, rootPx, onRootP
         </section>
         {devMode && <BoxModelPanel card={card} measurement={measurement} rootPx={rootPx} onRootPx={onRootPx} onBoxSizing={(boxSizing) => onChange({ ...card, style: { ...card.style, boxSizing } })} />}
       </main>
-      <div className="print-only" aria-hidden="true"><BusinessCard card={card} flipped={flipped} /></div>
+      {/* Print sheet: front AND back at true 3.5×2in with crop marks,
+          exact colours, no flip transform — print or save as PDF. */}
+      <div className="print-only" aria-hidden="true">
+        <div className="print-sheet">
+          <div className="print-side">
+            <span className="print-side-label">Front · 3.5 × 2 in</span>
+            <div className="print-crop"><BusinessCard card={card} face="front" /></div>
+          </div>
+          <div className="print-side">
+            <span className="print-side-label">Back · 3.5 × 2 in</span>
+            <div className="print-crop"><BusinessCard card={card} face="back" /></div>
+          </div>
+        </div>
+      </div>
     </>
   );
 }

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ArrowDown, ArrowUpRight, ArrowRight, Layers3, PenLine, Printer, Check } from 'lucide-react';
 import BusinessCard from '../components/BusinessCard.jsx';
 import { TEMPLATE_SPECIMENS } from '../lib/cardData.js';
-import { CardHero, CardScrollCarousel } from '@/components/ui/3d-card-carousel';
+import { CardScrollCarousel } from '@/components/ui/3d-card-carousel';
 
 export default function Templates({ onUseTemplate }) {
   const [accent,setAccent]=useState('#c7f45c');
@@ -17,9 +17,11 @@ export default function Templates({ onUseTemplate }) {
             <span className="motion-micro">Free to create · No account required</span>
           </div>
         </div>
-        <CardHero cards={TEMPLATE_SPECIMENS} />
-        <div className="motion-hero-foot"><span>CARDCRAFT / DESIGN COLLECTION 01</span><a href="#collection">Explore the collection <ArrowDown size={16}/></a><span>DESIGN. PRINT. CONNECT.</span></div>
       </section>
+      {/* The 3D scroll deck IS the hero: scrolling flips through the
+          collection in three dimensions, premotio-style. The app
+          itself stays behind the landing until you enter. */}
+      <div className="hero-deck-note"><span>CARDCRAFT / DESIGN COLLECTION 01</span><span>SCROLL — THE CARDS TURN IN 3D <ArrowDown size={14}/></span><span>DESIGN. PRINT. CONNECT.</span></div>
       <CardScrollCarousel cards={TEMPLATE_SPECIMENS} onSelect={onUseTemplate} />
       <section className="motion-gallery" id="all-templates">
         <div className="motion-section-top"><div><div className="motion-kicker"><span className="motion-dot"/> The entire collection</div><h2>Five ways to<br/>be remembered<span>.</span></h2></div><p>Distinct art directions, one flexible editor. Choose any starting point and make every detail yours.</p></div>

@@ -16,6 +16,8 @@ const cardSchema = new mongoose.Schema({
     email: { type: String, default: '' },
     website: { type: String, default: '' },
     logoIcon: { type: String, default: 'sparkles' },
+    // Transparent company logo as a data URL (client downscales to <=512px).
+    logoImage: { type: String, default: '', maxlength: 900000 },
   },
   style: {
     fontFamily: { type: String, default: 'sans' },

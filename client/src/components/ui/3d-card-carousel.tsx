@@ -72,7 +72,7 @@ export function CardScrollCarousel({ cards, className = '', onSelect }: Carousel
     const scene = sceneRef.current;
     if (!scene) return;
     const measure = () => {
-      const w = Math.max(132, Math.min(366, scene.clientWidth * .62, scene.clientHeight * .78));
+      const w = Math.max(160, Math.min(560, scene.clientWidth * .8, scene.clientHeight * 1.05));
       setMetrics({ w, h: w / 1.75 });
     };
     const ro = new ResizeObserver(measure);
@@ -181,7 +181,7 @@ export function CardScrollCarousel({ cards, className = '', onSelect }: Carousel
           </div>
         </div>
         <div className="deck-scene relative select-none" ref={sceneRef} aria-hidden="true">
-          <div className="deck-guide"><span>01</span><span>05</span></div>
+          <div className="deck-guide"><span>0{active + 1}</span><span>0{cards.length}</span></div>
           <div className="deck-axis" />
           <div className="deck-perspective">
             <div className="deck-stack" style={{ width:metrics.w,height:metrics.h }}>

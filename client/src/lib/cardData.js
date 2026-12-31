@@ -31,6 +31,7 @@ export const DEFAULT_CARD = {
     email: 'chixemmy@gmail.com',
     website: 'chix-dev.name.ng',
     logoIcon: 'code',
+    logoImage: '', // company-uploaded transparent logo (data URL); overrides logoIcon
   },
   style: {
     fontFamily: 'mono',

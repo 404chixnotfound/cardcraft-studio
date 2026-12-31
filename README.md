@@ -217,3 +217,11 @@ to the scene; touch uses normal page scrolling, and navigation buttons work
 without scrolling in reduced-motion mode. No bank-card videos, remote media,
 WebGL assets or extra animation library are needed. The same real card
 component is used for the editor, gallery and 3D showcase.
+
+
+## 2026-12-31 evening polish
+
+- **Box Model X-Ray** is now a dotted-line showcase: each layer is an animated dotted/dashed outline with corner ticks, dimension arrows and edge-parked label chips — no colour wash over the card.
+- **Landing-first**: the 3D scroll deck is the hero; Editor / My Cards / Dev Mode / Account stay hidden behind the landing until you enter the studio.
+- **Company logo upload**: transparent PNG/SVG/WebP (auto-downscaled to ≤512px, alpha preserved) replaces the placeholder icon on both faces and saves with the card (guest + account).
+- **Print / PDF**: front and back on one sheet at true 3.5×2in with crop marks and exact colours.

@@ -454,3 +454,67 @@ input[type='range'] { width:100%; accent-color:var(--accent); }
   .hero-fan-card .card-company { font-size:clamp(.38rem,2.9cqi,.6rem); }
   .hero-fan-card .template-editorial .card-front,.hero-fan-card .template-dark .card-front { padding:.25rem; }
 }
+
+/* ===== 2026-12-31 polish: dotted X-Ray, landing gate, logo upload, print ===== */
+/* Dotted-line Box Model showcase — outlines only, card stays fully visible */
+.xray-svg { position:absolute; z-index:6; pointer-events:none; overflow:visible; }
+.xray-line { fill:none; stroke-width:2; }
+.xray-line-margin { stroke:#fb923c; stroke-dasharray:0.1 7; stroke-linecap:round; animation:xray-march 1.1s linear infinite; }
+.xray-line-border { stroke:#facc15; stroke-dasharray:9 6; animation:xray-march 1.4s linear infinite reverse; }
+.xray-line-padding { stroke:#4ade80; stroke-dasharray:0.1 6; stroke-linecap:round; animation:xray-march .9s linear infinite; }
+.xray-line-content { stroke:#60a5fa; stroke-dasharray:12 5 2 5; animation:xray-march 1.7s linear infinite reverse; }
+@keyframes xray-march { to { stroke-dashoffset:-28; } }
+@media(prefers-reduced-motion:reduce) { .xray-line { animation:none; } }
+/* Panel diagram matches: dotted outlines instead of colour blocks */
+.layer-diagram { display:grid; gap:0; }
+.layer { background:transparent !important; border:2px dotted; border-radius:.35rem; }
+.layer-margin { border-color:#fb923c; } .layer-border { border-color:#d9a514; }
+.layer-padding { border-color:#3da862; } .layer-content { border-color:#4a86c9; border-style:dashed; }
+
+/* Landing gate: app chrome hidden until you enter the studio */
+.navbar-landing { grid-template-columns:1fr auto; }
+.enter-studio { border-radius:999px; }
+.hero-deck-note { display:flex; justify-content:space-between; gap:1rem; padding:.85rem clamp(1rem,4.5vw,5rem) 0; max-width:106rem; margin-inline:auto; color:#555d51; font:600 .66rem var(--mono); letter-spacing:.04em; }
+
+/* Transparent logo upload */
+.logo-upload { display:grid; gap:.55rem; margin-bottom:1rem; }
+.logo-drop { display:flex; align-items:center; gap:.8rem; padding:.7rem; border:1.5px dashed var(--border); border-radius:.4rem; cursor:pointer; background:var(--surface-2); }
+.logo-drop:hover { border-color:var(--accent); }
+.logo-drop input { position:absolute; opacity:0; width:1px; height:1px; }
+.logo-preview { width:3.4rem; height:3.4rem; flex:none; display:grid; place-items:center; border-radius:.35rem;
+  background:repeating-conic-gradient(#d8d8d2 0% 25%, #f4f4ef 0% 50%) 0 0/14px 14px; overflow:hidden; }
+.logo-preview img { max-width:88%; max-height:88%; object-fit:contain; }
+.logo-drop-text { display:grid; gap:.15rem; font-size:.8rem; }
+.logo-drop-text small { color:var(--muted); font-size:.7rem; line-height:1.45; }
+.logo-remove { justify-self:start; }
+
+/* Print sheet: front + back, true 3.5x2in, crop marks, exact colours */
+.print-only { display:none; }
+@media print {
+  @page { size:auto; margin:0.6in; }
+  body { background:#fff !important; }
+  .navbar,.studio,.page,.modal-backdrop,.site-footer,.toast,.motion-landing { display:none !important; }
+  .print-only { display:block !important; }
+  .print-sheet { display:grid; gap:0.45in; justify-items:center; }
+  .print-side { display:grid; gap:0.14in; justify-items:center; page-break-inside:avoid; }
+  .print-side-label { font:600 8pt ui-monospace,monospace; letter-spacing:.12em; color:#666; text-transform:uppercase; }
+  .print-crop { position:relative; padding:0.16in; }
+  .print-crop::before,.print-crop::after { content:""; position:absolute; inset:0; pointer-events:none;
+    background:
+      linear-gradient(#999,#999) left 0 top 0.16in/0.11in 0.75pt no-repeat,
+      linear-gradient(#999,#999) left 0.16in top 0/0.75pt 0.11in no-repeat,
+      linear-gradient(#999,#999) right 0 top 0.16in/0.11in 0.75pt no-repeat,
+      linear-gradient(#999,#999) right 0.16in top 0/0.75pt 0.11in no-repeat,
+      linear-gradient(#999,#999) left 0 bottom 0.16in/0.11in 0.75pt no-repeat,
+      linear-gradient(#999,#999) left 0.16in bottom 0/0.75pt 0.11in no-repeat,
+      linear-gradient(#999,#999) right 0 bottom 0.16in/0.11in 0.75pt no-repeat,
+      linear-gradient(#999,#999) right 0.16in bottom 0/0.75pt 0.11in no-repeat; }
+  .print-only .business-card { inline-size:3.5in !important; block-size:2in !important; aspect-ratio:auto;
+    margin:0 !important; box-sizing:border-box !important; box-shadow:none !important; }
+  .print-only .business-card, .print-only .business-card * {
+    print-color-adjust:exact !important; -webkit-print-color-adjust:exact !important; }
+  .print-only .card-flip { transform:none !important; transition:none !important; }
+  .print-only .card-face { backface-visibility:visible !important; -webkit-backface-visibility:visible !important; }
+  .print-only .face-front .card-back, .print-only .face-back .card-front { display:none !important; }
+  .print-only .face-back .card-back { transform:none !important; }
+}
