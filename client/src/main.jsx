@@ -9,6 +9,7 @@ import './styles/landing.css';
 import './styles/studio.css';
 import './styles/account.css';
 import './styles/card.css';
+import './styles/dashboard.css';
 import './styles/inspect-print.css';
 
 createRoot(document.getElementById('root')).render(

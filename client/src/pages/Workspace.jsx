@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Navbar, { Footer } from '../components/Navbar.jsx';
+import Dashboard from './Dashboard.jsx';
 import Studio from './Studio.jsx';
 import { TemplateGallery } from './Templates.jsx';
 import MyCards from './MyCards.jsx';
@@ -26,6 +27,7 @@ export default function Workspace({ user, token, view, initialTemplate, onLogout
   const [savedCards, setSavedCards] = useState([]);
   const [loadingCards, setLoadingCards] = useState(true);
   const [cardsError, setCardsError] = useState('');
+  const [request, setRequest] = useState(0);
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState(null);
   const revision = useRef(0);
@@ -58,7 +60,11 @@ export default function Workspace({ user, token, view, initialTemplate, onLogout
   }, [view, devMode, rootPx]);
 
   useLayoutEffect(() => {
+    const titles = { dashboard: 'Dashboard', 'my-cards': 'My cards', profile: 'Profile', templates: 'Templates', studio: 'Studio' };
+    const title = document.title;
+    document.title = titles[view] + ' · CardCraft';
     window.scrollTo({ top: 0, behavior: 'instant' });
+    return () => { document.title = title; };
   }, [view, documentKey]);
 
   const toggleDevMode = useCallback(() => {
@@ -79,6 +85,8 @@ export default function Workspace({ user, token, view, initialTemplate, onLogout
 
   useEffect(() => {
     let cancelled = false;
+    setLoadingCards(true);
+    setCardsError('');
     api.listCards(token).then(({ cards }) => {
       if (cancelled) return;
       // A new design may finish saving before the initial library request.
@@ -92,7 +100,11 @@ export default function Workspace({ user, token, view, initialTemplate, onLogout
       if (!cancelled) setLoadingCards(false);
     });
     return () => { cancelled = true; };
-  }, [token]);
+  }, [token, request]);
+
+  function retryLibrary() {
+    setRequest(value => value + 1);
+  }
 
   async function saveCard() {
     const savedRevision = revision.current;
@@ -125,7 +137,7 @@ export default function Workspace({ user, token, view, initialTemplate, onLogout
       setSavedCards(prev => [normalise(stored), ...prev]);
       setToast({ kind: 'success', message: 'Duplicated “' + saved.title + '”.' });
     } catch (err) {
-      setCardsError(err.message);
+      setToast({ kind: 'error', message: err.message });
     }
   }
 
@@ -136,12 +148,17 @@ export default function Workspace({ user, token, view, initialTemplate, onLogout
       setSavedCards(prev => prev.filter(c => c.id !== saved.id));
       setCard(current => current.id === saved.id ? { ...current, id: null } : current);
     } catch (err) {
-      setCardsError(err.message);
+      setToast({ kind: 'error', message: err.message });
     }
   }
 
   return <>
     <Navbar view={view} user={user} onLogout={onLogout} />
+    {view === 'dashboard' && <Dashboard user={user} cards={savedCards}
+      draft={dirty ? card : null} saving={saving}
+      loading={loadingCards} error={cardsError} onRetry={retryLibrary}
+      onOpen={saved => openDesign(structuredClone(saved))}
+      onUseTemplate={id => openDesign(newDesign(id))} />}
     {view === 'templates' && <main className="container library">
       <TemplateGallery workspace onUseTemplate={id => openDesign(newDesign(id))} />
     </main>}
@@ -149,7 +166,7 @@ export default function Workspace({ user, token, view, initialTemplate, onLogout
       onNew={() => openDesign(newDesign())} onToggleDevMode={toggleDevMode}
       devMode={devMode} rootPx={rootPx} onRootPx={setRootPx} onSave={saveCard} saving={saving} />}
     {view === 'my-cards' && <MyCards cards={savedCards} user={user} loading={loadingCards}
-      error={cardsError} onOpen={saved => openDesign(structuredClone(saved))}
+      error={cardsError} onRetry={retryLibrary} onOpen={saved => openDesign(structuredClone(saved))}
       onDuplicate={duplicate} onDelete={remove}
       onBrowseTemplates={() => { window.location.hash = 'templates'; }} />}
     {view === 'profile' && <Profile user={user} token={token} savedCards={savedCards}

@@ -214,7 +214,10 @@ Landing-page and deck styles live in `client/src/styles/landing.css`.
 
 The public landing page previews designs. Editing, saving, printing, Dev Mode,
 My cards and profile settings require sign-in. Signed-in visits to the root
-or `#home` go to `#studio`. The `#templates` link shows a standalone gallery
+or `#home` open `#dashboard`, where users can resume a draft in the current
+tab, reopen saved cards or start a new design. Signing in after choosing a
+template opens that template directly in `#studio`. Protected deep links return
+to their destination after login. The `#templates` link shows a standalone gallery
 for signed-in users. A saved token is checked against `/api/auth/me` before
 mounting the workspace. The server checks the JWT on every private API request.
 Older local designs are left untouched and are never uploaded automatically.

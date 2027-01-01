@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { expiryTime, getRoute, storedToken } from '../src/lib/access.js';
+import { afterLogin, expiryTime, getRoute, storedToken } from '../src/lib/access.js';
 
 test('signed-out private links prompt before rendering any workspace component', () => {
-  for (const hash of ['#studio', '#profile', '#my-cards']) {
+  for (const hash of ['#dashboard', '#studio', '#profile', '#my-cards']) {
     assert.deepEqual(getRoute(hash, false), { view: 'home', hash, requiresLogin: true });
     assert.deepEqual(getRoute(hash, true), { view: hash.slice(1), hash });
   }
@@ -11,7 +11,7 @@ test('signed-out private links prompt before rendering any workspace component',
 
 test('signed-in visitors cannot navigate back to the marketing page', () => {
   for (const hash of ['', '#home', '#how-it-works', '#unknown']) {
-    assert.deepEqual(getRoute(hash, true), { view: 'studio', hash: '#studio' });
+    assert.deepEqual(getRoute(hash, true), { view: 'dashboard', hash: '#dashboard' });
     assert.equal(getRoute(hash, false).view, 'home');
   }
   assert.equal(getRoute('#templates', true).view, 'templates');
@@ -28,4 +28,14 @@ test('the expiry timer uses milliseconds and tolerates malformed input', () => {
   const data = Buffer.from(JSON.stringify({exp: 1800000000})).toString('base64url');
   assert.equal(expiryTime('test.' + data + '.test'), 1800000000000);
   assert.equal(expiryTime('invalid'), null);
+});
+
+test('sign-in goes to Dashboard unless a private link or template was selected', () => {
+  for (const hash of ['', '#home', '#templates', '#how-it-works']) {
+    assert.equal(afterLogin(hash), '#dashboard');
+    assert.equal(afterLogin(hash, 'meridian'), '#studio');
+  }
+  for (const hash of ['#dashboard', '#my-cards', '#profile', '#studio']) {
+    assert.equal(afterLogin(hash), hash);
+  }
 });

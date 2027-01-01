@@ -4,7 +4,7 @@ import AuthModal from './components/AuthModal.jsx';
 import Templates from './pages/Templates.jsx';
 import Workspace from './pages/Workspace.jsx';
 import useSession from './lib/useSession.js';
-import { getRoute } from './lib/access.js';
+import { afterLogin, getRoute } from './lib/access.js';
 
 function readHash() {
   return window.location.hash;
@@ -56,7 +56,7 @@ export default function App() {
       onSignIn={(account, credential, template) => {
         signIn(account, credential);
         setInitialTemplate(template);
-        replaceHash(route.requiresLogin ? hash : '#studio');
+        replaceHash(afterLogin(hash, template));
       }} />;
   }
 

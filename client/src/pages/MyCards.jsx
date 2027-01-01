@@ -34,7 +34,7 @@ function SavedDesign({ card, onOpen, onDuplicate, onDelete }) {
   );
 }
 
-export default function MyCards({ cards, user, loading, error, onOpen, onDuplicate, onDelete, onBrowseTemplates }) {
+export default function MyCards({ cards, user, loading, error, onRetry, onOpen, onDuplicate, onDelete, onBrowseTemplates }) {
   return (
     <main className="container library">
       <div className="section-heading">
@@ -44,7 +44,7 @@ export default function MyCards({ cards, user, loading, error, onOpen, onDuplica
         </div>
         <button className="btn btn-primary" type="button" onClick={onBrowseTemplates}><FilePlus2 size={17} /> New design</button>
       </div>
-      {error && <div className="form-error" role="alert">{error}</div>}
+      {error && <div className="form-error" role="alert">{error} <button className="btn" onClick={onRetry}>Try again</button></div>}
       {loading && <p role="status">Loading your cards…</p>}
       {!loading && !error && !cards.length && (
         <div className="empty-state">
