@@ -4,6 +4,7 @@ import AuthModal from './components/AuthModal.jsx';
 import Studio from './pages/Studio.jsx';
 import Templates from './pages/Templates.jsx';
 import MyCards from './pages/MyCards.jsx';
+import Profile from './pages/Profile.jsx';
 import { freshCard, newDesign } from './lib/cardData.js';
 import { api, loadGuestCards, saveGuestCards } from './lib/api.js';
 
@@ -22,7 +23,7 @@ function normalise(raw, source) {
 
 function currentView() {
   const route = window.location.hash.slice(1);
-  return ['studio', 'my-cards'].includes(route) ? route : 'home';
+  return ['studio', 'my-cards', 'profile'].includes(route) ? route : 'home';
 }
 
 export default function App() {
@@ -302,6 +303,20 @@ export default function App() {
           onDelete={handleDelete}
           onLoginClick={() => setAuthOpen(true)}
           onBrowseTemplates={() => { window.location.hash = 'templates'; }}
+        />
+      )}
+
+      {view === 'profile' && (
+        <Profile
+          user={user}
+          token={token}
+          savedCards={savedCards}
+          onUserChange={(nextUser) => {
+            setUser(nextUser);
+            localStorage.setItem(AUTH_KEY, JSON.stringify({ user: nextUser, token }));
+          }}
+          onLogout={handleLogout}
+          onLoginClick={() => setAuthOpen(true)}
         />
       )}
 

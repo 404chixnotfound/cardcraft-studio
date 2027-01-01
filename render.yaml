@@ -19,3 +19,9 @@ services:
         generateValue: true # Render generates a strong random secret
       - key: CLIENT_ORIGIN
         sync: false # e.g. https://cardcraft-studio.vercel.app
+      - key: GOOGLE_CLIENT_ID
+        sync: false # Google OAuth web client ID (same as client VITE_GOOGLE_CLIENT_ID)
+      - key: SMTP_USER
+        sync: false # mailbox that sends verification codes
+      - key: SMTP_PASS
+        sync: false # Gmail App Password (never your account password)

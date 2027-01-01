@@ -33,7 +33,12 @@ export default function Navbar({ view, user, onLoginClick, onLogout }) {
 
   const account = user ? (
     <>
-      <span className="user-name">{user.name}</span>
+      <a href="#profile" className="user-chip" aria-label="Your profile">
+        {user.avatar
+          ? <img className="nav-avatar" src={user.avatar} alt="" referrerPolicy="no-referrer" />
+          : <span className="nav-avatar nav-initials" aria-hidden="true">{(user.name || '?').trim()[0]?.toUpperCase()}</span>}
+        <span className="user-name">{user.name}</span>
+      </a>
       <button type="button" className="sign-out" aria-label="Log out" title="Log out" onClick={onLogout}><LogOut size={17} /></button>
     </>
   ) : <button type="button" className="login-link" onClick={onLoginClick}>Log in</button>;
