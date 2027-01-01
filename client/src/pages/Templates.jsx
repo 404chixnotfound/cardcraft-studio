@@ -42,7 +42,7 @@ export default function Templates({ onUseTemplate }) {
           <section className="hero-copy">
             <div className="eyebrow">Business card studio</div>
             <h1>Make a lasting<br />first <em>impression.</em></h1>
-            <p>Design a professional business card in minutes. Choose a template, add your details, and print or save as a PDF.</p>
+            <p>Scroll through the cards and tap to flip. Add your details, then print or save your design as a PDF.</p>
             <div className="hero-actions">
               <button className="btn btn-primary" type="button" onClick={() => onUseTemplate(selected.id)}>
                 Start designing <ArrowUpRight size={19} />

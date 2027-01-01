@@ -210,8 +210,12 @@ checked with `npm run typecheck` in `client/`.
 
 Run `npm test`, `npm run typecheck` and `npm run build` in `client/` before
 deploying. The preview carousel, gallery, saved cards, editor, and print sheet
-all render `BusinessCard`. The hero accepts swipes, keyboard arrows and clicks.
-A tap brings the opposite side into view. Reduced motion follows the OS setting.
+all render `BusinessCard`. The hero in `client/src/components/ui/3d-card-carousel.tsx`
+renders the seven template specimens on a vertical 3D wheel. Scroll over the deck,
+drag the center card, or use the arrow keys when focused. Tap to flip it.
+**Start designing** opens the selected template. Outside the deck the page
+scrolls normally. Reduced motion disables tilt and switches cards instantly.
+Landing-page and deck styles live in `client/src/styles/landing.css`.
 
 The landing, editor and library use hash navigation. Use `#templates` to jump
 to the gallery, `#studio` to return to the editor or `#my-cards` for the library.
