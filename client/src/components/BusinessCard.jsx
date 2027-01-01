@@ -1,6 +1,6 @@
 import { forwardRef } from 'react';
 import { Globe, Landmark, Mail, Phone, Sun } from 'lucide-react';
-import { DEFAULT_PHOTO, fontStack } from '../lib/cardData.js';
+import { DEFAULT_BACKGROUND, DEFAULT_PHOTO, fontStack } from '../lib/cardData.js';
 
 // Marks are optional parts of each design. Uploading a logo replaces the
 // mark on both faces. Older cards without a mark stay unbranded.
@@ -9,6 +9,14 @@ function Mark({ fields, template }) {
   if (fields.logoIcon !== 'template') return null;
   if (template === 'dark') return <Landmark className="card-symbol" strokeWidth={1.2} />;
   if (template === 'gradient') return <Sun className="card-symbol" strokeWidth={2.5} />;
+  if (template === 'meridian') return (
+    <svg className="card-symbol" viewBox="0 0 100 104" fill="currentColor" aria-hidden="true">
+      <path d="M53 3C51 29 40 53 12 72L53 65Z M58 16L59 65L86 72Q66 51 58 16Z" />
+      <path d="M6 77Q48 72 94 75L83 82H17Z" />
+      <path d="M6 88Q19 84 34 88T64 88T94 88M19 94Q28 92 39 94T62 94T82 94M35 99Q50 103 66 99"
+        stroke="currentColor" strokeWidth="2" fill="none" />
+    </svg>
+  );
   const shapes = {
     swiss: 'M1 11 16 2v30H1zm18-9 14 8v22h-5V13l-4-2v21h-5z',
     tech: 'M0 4h9l8 16L25 4h9L20 31h-6zm13 0h8l-4 9z',
@@ -19,6 +27,14 @@ function Mark({ fields, template }) {
       <path d={shapes[template]} fill="currentColor" />
     </svg>
   ) : null;
+}
+
+function Tides() {
+  return <svg className="tides" viewBox="0 0 400 150" preserveAspectRatio="none" fill="none" aria-hidden="true">
+    {Array.from({ length: 27 }, (_, i) => (
+      <path key={i} d={`M-5 ${128 + 2*i} C135 ${108 + 5*i} 220 ${225 - 5*i} 405 ${8 + 5*i}`} />
+    ))}
+  </svg>;
 }
 
 function Elevation() {
@@ -77,7 +93,9 @@ const BusinessCard = forwardRef(function BusinessCard({ card, flipped = false, f
   const { templateId, fields, style } = card;
   const back = face ? face === 'back' : flipped;
   const withPhoto = templateId === 'swiss' && fields.photoImage !== 'none';
+  const withBackground = templateId === 'minimal' && fields.backgroundImage !== 'none';
   const boxStyle = {
+    '--shade': (style.shade ?? 24) / 100,
     '--card-accent': style.accentColor,
     '--card-padding': preview || face ? style.paddingRem / 24 * 100 + '%' : style.paddingRem + 'rem',
     '--card-radius': style.borderRadiusRem + 'rem',
@@ -89,7 +107,7 @@ const BusinessCard = forwardRef(function BusinessCard({ card, flipped = false, f
   const classes = [
     'business-card', 'template-' + templateId, 'font-' + style.fontFamily,
     preview && 'card-sample', face && 'single-face', flipped && !face && 'is-flipped',
-    withPhoto && 'with-photo',
+    withPhoto && 'with-photo', withBackground && 'with-background',
   ].filter(Boolean).join(' ');
 
   return (
@@ -98,6 +116,8 @@ const BusinessCard = forwardRef(function BusinessCard({ card, flipped = false, f
       <div className="card-flip">
         {face !== 'back' && (
           <div className="card-face card-front" aria-hidden={back}>
+            {templateId === 'meridian' && <Tides />}
+            {withBackground && <div className="cover-photo"><img alt="" src={fields.backgroundImage || DEFAULT_BACKGROUND} /></div>}
             {withPhoto && <img className="card-photo" alt="" src={fields.photoImage || DEFAULT_PHOTO} />}
             <div className="card-layout">
               <Brand fields={fields} template={templateId} />

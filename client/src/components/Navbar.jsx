@@ -1,3 +1,4 @@
+import { Avatar } from './AccountControls.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, LogOut, Menu, X } from 'lucide-react';
 
@@ -34,9 +35,7 @@ export default function Navbar({ view, user, onLoginClick, onLogout }) {
   const account = user ? (
     <>
       <a href="#profile" className="user-chip" aria-label="Your profile">
-        {user.avatar
-          ? <img className="nav-avatar" src={user.avatar} alt="" referrerPolicy="no-referrer" />
-          : <span className="nav-avatar nav-initials" aria-hidden="true">{(user.name || '?').trim()[0]?.toUpperCase()}</span>}
+        <Avatar user={user} />
         <span className="user-name">{user.name}</span>
       </a>
       <button type="button" className="sign-out" aria-label="Log out" title="Log out" onClick={onLogout}><LogOut size={17} /></button>

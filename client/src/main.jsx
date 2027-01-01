@@ -7,6 +7,7 @@ import '@fontsource/instrument-serif/latin-400-italic.css';
 import './styles/global.css';
 import './styles/landing.css';
 import './styles/studio.css';
+import './styles/account.css';
 import './styles/card.css';
 import './styles/inspect-print.css';
 

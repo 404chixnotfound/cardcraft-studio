@@ -6,7 +6,8 @@ export const TEMPLATES = [
   { id: 'tech', name: 'Vector', category: 'Bold', industry: 'Technology', font: 'sans', accent: '#2456e8' },
   { id: 'gradient', name: 'Muse', category: 'Bold', industry: 'Creative studio', font: 'geometric', accent: '#fa643c' },
   { id: 'dark', name: 'Sterling', category: 'Classic', industry: 'Legal services', font: 'serif', accent: '#d8b986' },
-  { id: 'minimal', name: 'Outline', category: 'Minimal', industry: 'Consulting', font: 'sans', accent: '#3c584e' },
+  { id: 'minimal', name: 'Outline', category: 'Minimal', industry: 'Photography', font: 'sans', accent: '#3c584e' },
+  { id: 'meridian', name: 'Meridian', category: 'Classic', industry: 'Wealth advisory', font: 'serif', accent: '#adcbd9' },
 ];
 
 export const FONT_OPTIONS = [
@@ -17,16 +18,18 @@ export const FONT_OPTIONS = [
 ];
 
 export const ACCENT_SWATCHES = TEMPLATES.map(t => t.accent);
+export const DEFAULT_BACKGROUND = '/images/ridge.webp';
 export const DEFAULT_PHOTO = '/images/villa.webp';
 
 // Example identities are only used to start a new document.
 const EXAMPLES = {
+  meridian: ['Ada Martins', 'Wealth Advisor', 'Harbour Capital', 'ada', 'harbour'],
   swiss: ['Amara Okafor', 'Principal Architect', 'Forma Studio', 'amara', 'forma'],
   editorial: ['Olivia Bell', 'Floral Designer', 'Bloom & Co.', 'olivia', 'bloomandco'],
   tech: ['Tomi Adeyemi', 'Software Engineer', 'Vertex', 'tomi', 'vertex'],
   gradient: ['Nina Park', 'Creative Director', 'Studio Muse', 'nina', 'studiomuse'],
   dark: ['Daniel Cole', 'Managing Partner', 'Cole & Finch', 'daniel', 'colefinch'],
-  minimal: ['Evan Brooks', 'Strategy Consultant', 'Fieldwork', 'evan', 'fieldwork'],
+  minimal: ['Evan Brooks', 'Landscape Photographer', 'Fieldwork', 'evan', 'fieldwork'],
 };
 
 export const getTemplate = id => TEMPLATES.find(t => t.id === id) || TEMPLATES[0];
@@ -48,10 +51,10 @@ export function newDesign(id = 'swiss') {
     fields: {
       name, role, company, phone: '+234 800 555 0142',
       email: handle + '@' + domain + '.example', website: domain + '.example',
-      logoIcon: 'template', logoImage: '', photoImage: '',
+      logoIcon: 'template', logoImage: '', photoImage: '', backgroundImage: '',
     },
     style: {
-      ...preset(template), borderRadiusRem: .2, paddingRem: 1.5,
+      ...preset(template), shade: 24, borderRadiusRem: .2, paddingRem: 1.5,
       borderWidthPx: 0, marginRem: 1.25, boxSizing: 'border-box',
     },
   };
@@ -65,7 +68,7 @@ export function freshCard(raw) {
     ...base, ...raw,
     fields: {
       name: '', role: '', company: '', phone: '', email: '', website: '',
-      logoIcon: '', logoImage: '', photoImage: '', ...raw.fields,
+      logoIcon: '', logoImage: '', photoImage: '', backgroundImage: raw.templateId === 'minimal' ? 'none' : '', ...raw.fields,
     },
     style: { ...base.style, ...raw.style },
   };

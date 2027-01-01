@@ -48,3 +48,13 @@ test('saved cards keep their identity and never inherit sample contact informati
     }
   }
 });
+
+test('new Outline cards use the default photo while existing plain cards stay plain', () => {
+  assert.equal(newDesign('minimal').fields.backgroundImage, '');
+  assert.equal(freshCard({templateId:'minimal', fields:{}}).fields.backgroundImage, 'none');
+  const card = newDesign('minimal');
+  card.fields.backgroundImage = 'data:image/jpeg;base64,crop';
+  card.style.shade = 48;
+  const restored = freshCard(JSON.parse(JSON.stringify(applyTemplate(card, 'meridian'))));
+  assert.deepEqual(applyTemplate(restored, 'minimal'), card);
+});

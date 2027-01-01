@@ -177,13 +177,25 @@ router.post('/google', async (req, res) => {
       audience: process.env.GOOGLE_CLIENT_ID,
     });
     const payload = ticket.getPayload();
-    if (!payload?.email || payload.email_verified !== true) {
+    if (!payload?.sub || !payload.email || payload.email_verified !== true) {
       return res.status(401).json({ message: 'Google could not verify this account.' });
     }
     const email = payload.email.toLowerCase();
     let user = await User.findOne({ $or: [{ googleId: payload.sub }, { email }] });
     if (!user) {
       user = new User({ email, name: payload.name || email.split('@')[0] });
+    }
+    if (user.googleId && user.googleId !== payload.sub) {
+      return res.status(409).json({ message: 'This email is linked to another Google account.' });
+    }
+    // A pending email registration hasn't proven ownership. Never adopt
+    // its credentials when the verified Google identity claims this address.
+    if (user.emailVerified === false) {
+      user.name = payload.name || email.split('@')[0];
+      user.passwordHash = '';
+      user.otpHash = '';
+      user.otpAttempts = 0;
+      user.otpExpiresAt = user.otpSentAt = null;
     }
     user.googleId = payload.sub;
     user.emailVerified = true;

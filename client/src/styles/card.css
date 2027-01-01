@@ -273,3 +273,44 @@
 .template-minimal .card-front .card-symbol { color: var(--card-accent); }
 .template-minimal .card-rule { width: 100%; height: 1px; }
 .template-minimal .card-contact { padding-top: 4cqh; border-top: 1px solid var(--card-accent); }
+
+/* Outline's image spans the full print face, including the text inset. */
+.cover-photo, .cover-photo img, .cover-photo::after { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cover-photo img { object-fit: cover; }
+.cover-photo::after {
+  content: '';
+  background: linear-gradient(110deg, #051b198a, transparent 74%),
+    linear-gradient(0deg, #041610a1, transparent 45%), rgb(0 0 0 / var(--shade));
+}
+.with-background .card-front { color: #fff; background: var(--reverse); }
+.with-background .card-front .card-layout { flex-direction: column; }
+.with-background .card-front .card-brand { align-self: flex-start; }
+.with-background .card-front .card-symbol { color: white; width: 7.2cqw; }
+.with-background .card-front .card-company { font-weight: 520; letter-spacing: -.025em; }
+.with-background .card-rule { width: 9cqw; height: .5cqw; background: color-mix(in srgb, var(--card-accent), white 70%); }
+.with-background .card-front .card-name { font-weight: 520; font-size: calc(min(9cqw,18cqh) * var(--fit)); }
+
+/* Meridian — engraved waves on navy, with a warm white reverse. */
+.template-meridian { --paper: #0d2438; --ink: #fffdf7; --reverse: #faf8ef; --reverse-ink: #12293b; }
+.tides {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 66%;
+  stroke: var(--card-accent);
+  stroke-width: .56;
+  opacity: .6;
+}
+.template-meridian .card-front .card-brand { color: color-mix(in srgb,var(--card-accent), white 25%); gap: 2.8cqw; }
+.template-meridian .card-symbol { width: min(10cqw,21cqh); }
+.template-meridian .card-company { font-weight: 530; font-size: calc(min(3.5cqw,7cqh) * var(--fit)); letter-spacing: .15em; text-transform: uppercase; }
+.template-meridian .card-front .card-identity { margin-bottom: 8cqh; max-width: 80%; }
+.template-meridian .card-rule { display: none; }
+.template-meridian.font-serif .card-name { font-size: calc(min(10cqw,21cqh) * var(--fit)); }
+.template-meridian .card-role { font-size: calc(min(3cqw,6cqh) * var(--fit)); letter-spacing: .09em; }
+.template-meridian .card-back-top { border-bottom: 1px solid var(--card-accent); padding-bottom: 6cqh; align-items: center; }
+.template-meridian .card-back .card-name { font-size: calc(min(6cqw,14cqh) * var(--fit)); }
+.template-meridian .card-back .card-company { font-size: calc(min(2.5cqw,5cqh) * var(--fit)); letter-spacing: .08em; }
+.template-meridian .card-back .card-brand { flex-direction: row-reverse; max-width: 36%; }
+.template-meridian .card-back .card-symbol { width: min(8.5cqw,17cqh); }
+.template-meridian .card-contact { gap: 3.25cqh; }

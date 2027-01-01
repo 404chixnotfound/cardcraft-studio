@@ -17,6 +17,7 @@ function Template({ item, onSelect }) {
       <div className={'preview preview-' + item.id}>
         <button className="preview-button" type="button" onClick={onSelect} aria-label={'Customize ' + item.name}>
           <BusinessCard preview card={item.card} flipped={back} />
+          {item.id === 'meridian' && <BusinessCard preview card={item.card} flipped={!back} />}
         </button>
         <button className="flip-button" type="button" aria-label={`Flip ${item.name} to ${back ? 'front' : 'back'}`}
           title="Flip card" onClick={() => setBack(!back)}><Rotate3d size={18} /></button>

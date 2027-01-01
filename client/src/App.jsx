@@ -144,7 +144,7 @@ export default function App() {
       }
     })();
     return () => { cancelled = true; };
-  }, [user, token]);
+  }, [user?.guest, token]);
 
   const persistGuest = (cards) => {
     saveGuestCards(cards);
@@ -202,6 +202,11 @@ export default function App() {
       setPendingSave(false);
     }
   }, [card, user, token, showToast]);
+
+  const updateUser = useCallback(nextUser => {
+    setUser(nextUser);
+    localStorage.setItem(AUTH_KEY, JSON.stringify({ user: nextUser, token }));
+  }, [token]);
 
   const handleAuthenticated = (nextUser, nextToken) => {
     setUser(nextUser);
@@ -311,12 +316,10 @@ export default function App() {
           user={user}
           token={token}
           savedCards={savedCards}
-          onUserChange={(nextUser) => {
-            setUser(nextUser);
-            localStorage.setItem(AUTH_KEY, JSON.stringify({ user: nextUser, token }));
-          }}
+          key={token || 'local'}
+          onUserChange={updateUser}
           onLogout={handleLogout}
-          onLoginClick={() => setAuthOpen(true)}
+          onLoginClick={() => setAuthOpen(user?.guest ? 'register' : 'login')}
         />
       )}
 
@@ -336,6 +339,7 @@ export default function App() {
       )}
 
       {authOpen && <AuthModal
+        initialTab={authOpen === 'register' ? 'register' : 'login'}
         saving={pendingSave}
         onClose={() => { setAuthOpen(false); setPendingSave(false); }}
         onAuthenticated={handleAuthenticated}

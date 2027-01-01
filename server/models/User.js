@@ -13,7 +13,7 @@ const userSchema = new mongoose.Schema({
   // code before they can log in. Google accounts are born verified.
   // (Accounts created before verification existed have no field and
   // are treated as verified so nobody gets locked out.)
-  emailVerified: { type: Boolean, default: false },
+  emailVerified: { type: Boolean, default: function () { return !this.isNew; } },
   // One-time code state: only a salted hash is stored, with expiry
   // and an attempt counter so codes can't be brute-forced.
   otpHash: { type: String, default: '' },
@@ -21,6 +21,6 @@ const userSchema = new mongoose.Schema({
   otpAttempts: { type: Number, default: 0 },
   otpSentAt: { type: Date, default: null },
   createdAt: { type: Date, default: Date.now },
-});
+}, { optimisticConcurrency: true });
 
 module.exports = mongoose.model('User', userSchema);

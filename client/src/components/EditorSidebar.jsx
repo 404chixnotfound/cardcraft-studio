@@ -1,7 +1,8 @@
+import ImageControl from './ImageControl.jsx';
 import { useEffect, useState } from 'react';
-import { Check, ImagePlus, LayoutTemplate, SlidersHorizontal, UserRound } from 'lucide-react';
+import { Check, Images, LayoutTemplate, SlidersHorizontal, UserRound } from 'lucide-react';
 import BusinessCard from './BusinessCard.jsx';
-import { ACCENT_SWATCHES, DEFAULT_PHOTO, FONT_OPTIONS, TEMPLATE_SPECIMENS, applyTemplate, changeDesign } from '../lib/cardData.js';
+import { ACCENT_SWATCHES, DEFAULT_BACKGROUND, DEFAULT_PHOTO, FONT_OPTIONS, TEMPLATE_SPECIMENS, applyTemplate, changeDesign } from '../lib/cardData.js';
 
 const FIELDS = [
   ['name', 'Full name', 'name'],
@@ -22,76 +23,15 @@ function Slider({ label, value, min, max, step, unit, onChange }) {
   );
 }
 
-// Decode locally. Keep logos transparent and both data URLs within the
-// schema limits, including high-entropy PNGs and camera photos.
-async function encodeImage(file, photo) {
-  if (!file.type.startsWith('image/')) throw new Error('Choose an image file.');
-  if (file.size > 8 * 1024 * 1024) throw new Error('Choose an image smaller than 8 MB.');
-  const image = new Image();
-  const url = URL.createObjectURL(file);
-  image.src = url;
-  try {
-    await image.decode();
-    const w = image.naturalWidth, h = image.naturalHeight;
-    if (!w || !h) throw new Error();
-    const canvas = document.createElement('canvas');
-    let scale = Math.min(1, (photo ? 1120 : 512) / Math.max(w, h));
-    for (let i = 0; i < 6; i++) {
-      canvas.width = Math.max(1, Math.round(w * scale));
-      canvas.height = Math.max(1, Math.round(h * scale));
-      canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
-      const data = canvas.toDataURL(photo ? 'image/jpeg' : 'image/png', .86);
-      if (data.length <= (photo ? 600000 : 900000)) return data;
-      scale *= .75;
-    }
-    throw new Error();
-  } catch {
-    throw new Error('Could not load this image. Try a smaller PNG or JPEG.');
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
-
-function ImageControl({ photo = false, value, onChange }) {
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
-  const label = photo ? 'photo' : 'logo';
-  const source = value === 'none' ? '' : value || (photo ? DEFAULT_PHOTO : '');
-  const upload = async event => {
-    const file = event.target.files[0];
-    event.target.value = '';
-    if (!file) return;
-    setError('');
-    setBusy(true);
-    try {
-      onChange(await encodeImage(file, photo));
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setBusy(false);
-    }
-  };
-  return (
-    <div className="image-control">
-      <label className="upload">
-        <input type="file" className="sr-only" accept="image/png,image/svg+xml,image/webp,image/jpeg"
-          aria-label={'Upload ' + label} disabled={busy} onChange={upload} />
-        <span>{source ? <img alt="" src={source} /> : <ImagePlus size={21} />}</span>
-        <span>{busy ? 'Loading…' : (source ? 'Replace ' : 'Upload ') + label}
-          <small>{photo ? 'Portrait photos fit best' : 'PNG, SVG, WebP or JPEG'}</small>
-        </span>
-      </label>
-      {error && <p className="field-error" role="alert">{error}</p>}
-      <div className="image-links">
-        {source && <button type="button" onClick={() => onChange(photo ? 'none' : '')}>Remove {label}</button>}
-        {photo && value && <button type="button" onClick={() => onChange('')}>Restore original</button>}
-      </div>
-    </div>
-  );
-}
+const TABS = [['Details', UserRound], ['Style', LayoutTemplate], ['Images', Images], ['Layout', SlidersHorizontal]];
 
 export default function EditorSidebar({ card, onChange, devMode, onSide }) {
-  const [section, setSection] = useState(devMode ? 'Layout' : 'Details');
+  const [{ index, direction }, setTab] = useState({ index: devMode ? 3 : 0, direction: 1 });
+  const section = TABS[index][0];
+  function setSection(name) {
+    const next = TABS.findIndex(([label]) => label === name);
+    setTab(prev => ({ index: next, direction: next < prev.index ? -1 : 1 }));
+  }
   useEffect(() => { if (devMode) setSection('Layout'); }, [devMode]);
 
   const setField = (key, value) => onChange(current =>
@@ -100,9 +40,9 @@ export default function EditorSidebar({ card, onChange, devMode, onSide }) {
     ({ ...current, style: { ...current.style, [key]: value } }));
 
   return (
-    <aside className="panel editor-panel" aria-label="Card editor controls">
+    <aside className="panel editor-panel" aria-label="Card editor controls" style={{ "--tab-index": index, "--direction": direction }}>
       <div className="inspector-tabs" role="group" aria-label="Editor controls">
-        {[['Details', UserRound], ['Style', LayoutTemplate], ['Layout', SlidersHorizontal]].map(([name,Icon]) => (
+        {TABS.map(([name,Icon]) => (
           <button key={name} type="button" aria-pressed={section === name} onClick={() => setSection(name)}>
             <Icon size={16} /> {name}
           </button>
@@ -164,18 +104,33 @@ export default function EditorSidebar({ card, onChange, devMode, onSide }) {
         <Slider label="Margin" unit="rem" min={0} max={2.5} step={0.125}
           value={card.style.marginRem} onChange={v => setStyle('marginRem', v)} />
       </div>
-      <div className="inspector-body images" hidden={section === 'Layout'}>
-        <h2>Brand assets</h2>
-        <ImageControl value={card.fields.logoImage} onChange={value => setField('logoImage', value)} />
+      <div className="inspector-body images" hidden={section !== 'Images'}>
+        {card.templateId === 'minimal' && <>
+          <h2>Background</h2>
+          <ImageControl kind="background" value={card.fields.backgroundImage} fallback={DEFAULT_BACKGROUND}
+            onChange={value => { setField('backgroundImage', value); onSide(false); }} />
+          {card.fields.backgroundImage !== 'none' &&
+            <Slider label="Darken image" unit="%" min={0} max={85} step={1}
+              value={card.style.shade ?? 24} onChange={value => { setStyle('shade', value); onSide(false); }} />}
+        </>}
+        {card.templateId === 'swiss' && <>
+          <h2>Project photo</h2>
+          <ImageControl kind="photo" value={card.fields.photoImage} fallback={DEFAULT_PHOTO}
+            onChange={value => { setField('photoImage', value); onSide(false); }} />
+        </>}
+        <h2>Company logo</h2>
+        <ImageControl kind="logo" value={card.fields.logoImage} onChange={value => setField('logoImage', value)} />
         {!card.fields.logoImage && card.templateId !== 'editorial' &&
           <label className="mark-option">
             <input type="checkbox" checked={card.fields.logoIcon === 'template'}
               onChange={event => setField('logoIcon', event.target.checked ? 'template' : '')} />
             Show template mark
           </label>}
-        {card.templateId === 'swiss' && (
-          <ImageControl photo value={card.fields.photoImage} onChange={value => { setField('photoImage', value); onSide(false); }} />
-        )}
+        {card.templateId !== 'minimal' && <button type="button" className="outline-shortcut"
+          onClick={() => { onChange(applyTemplate(card, 'minimal')); onSide(false); }}>
+          <img src={DEFAULT_BACKGROUND} alt=""/>
+          <span>Switch to Outline<small>Use a full-card background photo</small></span>
+        </button>}
       </div>
     </aside>
   );

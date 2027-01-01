@@ -252,3 +252,16 @@
 @media (max-width: 22rem) {
   .hero-actions .btn svg { display: none; }
 }
+
+.preview-meridian { --mat: #dae2e5; }
+.preview-meridian .business-card + .business-card { display: var(--pair, none); }
+
+/* Display both faces when Meridian occupies a row on its own. */
+@media (min-width: 38.01rem) and (max-width: 59rem) {
+  .gallery-item:nth-child(odd):last-child:has(.preview-meridian) { --pair: block; --columns: 1fr 1fr; --ratio: 2.8; grid-column: 1/-1; }
+}
+@media (min-width: 59.01rem) {
+  .gallery-item:nth-child(3n+1):last-child:has(.preview-meridian) { --pair: block; --columns: 1fr 1fr; --ratio: 2.8; grid-column: 1/-1; }
+}
+.preview-meridian { aspect-ratio: var(--ratio, 1.36); }
+.preview-meridian .preview-button { grid-template-columns: var(--columns, 1fr); gap: 6%; }

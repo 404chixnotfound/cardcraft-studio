@@ -1,27 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
-import { X, UserRound, MailCheck } from 'lucide-react';
+import { ArrowRight, MailCheck, UserRound, X } from 'lucide-react';
+import { GoogleButton, PasswordInput } from './AccountControls.jsx';
 import { api } from '../lib/api.js';
 
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
-/**
- * Sign in three ways:
- *   1. Google directly (ID token verified on the server)
- *   2. Email + password, with a one-time code emailed to prove the
- *      address is really yours before the account can log in
- *   3. Guest (cards stay in this browser)
- */
-export default function AuthModal({ saving, onClose, onAuthenticated, onGuest }) {
+export default function AuthModal({ initialTab, saving, onClose, onAuthenticated, onGuest }) {
   const dialog = useRef(null);
-  const googleBtn = useRef(null);
-  const [tab, setTab] = useState('login');
-  const [step, setStep] = useState('form'); // form | otp
+  const [tab, setTab] = useState(initialTab);
+  const register = tab === 'register';
+  const [verify, setVerify] = useState(false);
   const [form, setForm] = useState({ name: '', email: '', password: '' });
   const [code, setCode] = useState('');
-  const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState('');
   const [notice, setNotice] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState('');
   const [resendIn, setResendIn] = useState(0);
 
   useEffect(() => {
@@ -31,240 +24,130 @@ export default function AuthModal({ saving, onClose, onAuthenticated, onGuest })
   }, []);
 
   useEffect(() => {
-    if (resendIn <= 0) return undefined;
-    const t = setTimeout(() => setResendIn(resendIn - 1), 1000);
-    return () => clearTimeout(t);
-  }, [resendIn]);
-
-  // Google Identity Services button (only when a client ID is set).
-  useEffect(() => {
-    if (!GOOGLE_CLIENT_ID || step !== 'form') return undefined;
-    let cancelled = false;
-    const render = () => {
-      if (cancelled || !window.google?.accounts?.id || !googleBtn.current) return;
-      window.google.accounts.id.initialize({
-        client_id: GOOGLE_CLIENT_ID,
-        callback: async ({ credential }) => {
-          setBusy(true);
-          setServerError('');
-          try {
-            const { user, token } = await api.google(credential);
-            onAuthenticated(user, token);
-            onClose();
-          } catch (err) {
-            setServerError(err.message);
-          } finally {
-            setBusy(false);
-          }
-        },
-      });
-      googleBtn.current.innerHTML = '';
-      window.google.accounts.id.renderButton(googleBtn.current, {
-        theme: 'outline',
-        size: 'large',
-        width: 320,
-        text: tab === 'register' ? 'signup_with' : 'signin_with',
-      });
-    };
-    if (window.google?.accounts?.id) {
-      render();
-    } else {
-      const script = document.createElement('script');
-      script.src = 'https://accounts.google.com/gsi/client';
-      script.async = true;
-      script.onload = render;
-      document.head.appendChild(script);
-    }
-    return () => { cancelled = true; };
-  }, [tab, step, onAuthenticated, onClose]);
+    if (!verify || resendIn <= 0) return;
+    const timer = setTimeout(() => setResendIn(resendIn - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [verify, resendIn]);
 
   const selectTab = next => {
     setTab(next);
-    setErrors({});
     setServerError('');
     setNotice('');
+    setVerify(false);
   };
 
-  const validate = () => {
-    const next = {};
-    if (tab === 'register' && form.name.trim().length < 2) next.name = 'Enter your name.';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) next.email = 'Enter a valid email address.';
-    if (form.password.length < 6) next.password = 'Password must be at least 6 characters.';
-    setErrors(next);
-    return Object.keys(next).length === 0;
-  };
-
-  const goToOtp = (email) => {
-    setForm(f => ({ ...f, email }));
+  const goToOtp = email => {
+    setForm(f => ({ ...f, email, password: '' }));
     setCode('');
-    setStep('otp');
+    setVerify(true);
     setResendIn(45);
-    setNotice(`We emailed a 6-digit code to ${email}.`);
   };
 
-  const submit = async (e) => {
-    e.preventDefault();
+  async function authenticate(method, request) {
+    if (busy) return;
+    setBusy(method);
     setServerError('');
     setNotice('');
-    if (!validate()) return;
-    setBusy(true);
     try {
-      if (tab === 'register') {
-        const result = await api.register({
-          name: form.name.trim(), email: form.email.trim(), password: form.password,
-        });
-        if (result.needsVerification) goToOtp(result.email);
+      const result = await request();
+      if (!dialog.current?.open) return;
+      if (method === 'resend') {
+        setCode('');
+        setResendIn(45);
+        setNotice('A new code is on its way.');
+      } else if (result.needsVerification) {
+        goToOtp(result.email);
       } else {
-        const { user, token } = await api.login({
-          email: form.email.trim(), password: form.password,
-        });
-        onAuthenticated(user, token);
+        onAuthenticated(result.user, result.token);
         onClose();
       }
     } catch (err) {
       if (err.needsVerification) goToOtp(err.email || form.email.trim());
       else setServerError(err.message);
     } finally {
-      setBusy(false);
+      setBusy('');
     }
-  };
+  }
 
-  const submitOtp = async (e) => {
-    e.preventDefault();
-    setServerError('');
-    if (!/^\d{6}$/.test(code.trim())) {
-      setServerError('Enter the 6-digit code from your email.');
-      return;
-    }
-    setBusy(true);
-    try {
-      const { user, token } = await api.verifyOtp({ email: form.email.trim(), code: code.trim() });
-      onAuthenticated(user, token);
-      onClose();
-    } catch (err) {
-      setServerError(err.message);
-    } finally {
-      setBusy(false);
-    }
-  };
+  function submit(event) {
+    event.preventDefault();
+    const email = form.email.trim();
+    const password = form.password;
+    if (verify) return authenticate('verify', () => api.verifyOtp({ email, code }));
+    if (register && form.name.trim().length < 2) return setServerError('Enter your full name.');
+    authenticate(tab, () => register
+      ? api.register({ name: form.name.trim(), email, password })
+      : api.login({ email, password }));
+  }
 
-  const resend = async () => {
-    setServerError('');
-    try {
-      await api.resendOtp({ email: form.email.trim() });
-      setResendIn(45);
-      setNotice(`New code sent to ${form.email.trim()}.`);
-    } catch (err) {
-      setServerError(err.message);
-    }
+  const field = (key, label, props) => {
+    const Input = key === 'password' ? PasswordInput : 'input';
+    return <div className="field">
+      <label htmlFor={'auth-' + key}>{label}</label>
+      <Input id={'auth-' + key} value={form[key]} required disabled={!!busy}
+        onChange={e => setForm({ ...form, [key]: e.target.value })} {...props} />
+    </div>;
   };
-
-  const field = (key, label, props) => (
-    <div className="field">
-      <label htmlFor={`auth-${key}`}>{label}</label>
-      <input
-        id={`auth-${key}`}
-        value={form[key]}
-        onChange={(e) => setForm({ ...form, [key]: e.target.value })}
-        aria-invalid={Boolean(errors[key])}
-        {...props}
-      />
-      {errors[key] && <span className="field-error">{errors[key]}</span>}
-    </div>
-  );
 
   return (
-    <dialog ref={dialog} className="modal" aria-labelledby="auth-title" onCancel={onClose}
+    <dialog ref={dialog} className="modal auth-modal" aria-labelledby="auth-title" onCancel={onClose}
       onClick={event => { if (event.target === dialog.current) onClose(); }}>
       <div className="modal-body">
-        <button type="button" className="modal-close" onClick={onClose} aria-label="Close">
-          <X size={20} />
-        </button>
-        <div className="eyebrow">CardCraft</div>
-        <h2 id="auth-title">
-          {step === 'otp' ? 'Check your email' : saving ? 'Save your design' : 'Your account'}
-        </h2>
-        <p className="sub">
-          {step === 'otp'
-            ? 'Enter the code we sent you to prove this email is yours.'
-            : 'Log in to access your cards on any device.'}
-        </p>
-
-        {serverError && <div className="form-error" role="alert">{serverError}</div>}
-        {notice && <div className="form-notice" role="status">{notice}</div>}
-
-        {step === 'otp' ? (
-          <form onSubmit={submitOtp} noValidate>
-            <div className="field">
+        <button type="button" className="modal-close" onClick={onClose} aria-label="Close"><X size={20} /></button>
+        <div className="brand"><img src="/cardcraft.svg" width="30" height="27" alt="" />CardCraft</div>
+        <h2 id="auth-title">{verify ? 'Check your email' : saving ? 'Save your design' :
+          register ? 'Create an account' : 'Welcome back'}</h2>
+        <p className="sub">{verify
+          ? <>Enter the 6-digit code sent to <strong>{form.email}</strong>. It expires in 10 minutes.</>
+          : 'Access your saved cards on any device.'}</p>
+        {!verify && <>
+          <div className="auth-tabs" role="tablist" aria-label="Authentication">
+            <button type="button" role="tab" disabled={!!busy} aria-selected={!register} onClick={() => selectTab('login')}>Log in</button>
+            <button type="button" role="tab" disabled={!!busy} aria-selected={register} onClick={() => selectTab('register')}>Create account</button>
+          </div>
+          {GOOGLE_CLIENT_ID && <GoogleButton clientId={GOOGLE_CLIENT_ID} busy={busy}
+            onCredential={credential => authenticate('google', () => api.google(credential))} />}
+        </>}
+        <form onSubmit={submit}>
+          {verify ? (
+            <div className="field code-field">
               <label htmlFor="auth-code">Verification code</label>
-              <input
-                id="auth-code"
-                className="otp-input"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                placeholder="123456"
-                maxLength={6}
-                value={code}
-                onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
-                autoFocus
-              />
+              <div className="code-boxes">
+                <input id="auth-code" inputMode="numeric" autoComplete="one-time-code" required pattern="[0-9]{6}"
+                  disabled={!!busy} value={code} autoFocus
+                  onChange={e => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} />
+                {Array.from({length: 6}, (_, i) => <span aria-hidden="true" key={i}
+                  className={i === Math.min(5, code.length) ? 'next' : ''}>{code[i]}</span>)}
+              </div>
             </div>
-            <button type="submit" className="btn btn-primary" disabled={busy}>
-              <MailCheck size={16} aria-hidden="true" />
-              {busy ? 'Verifying…' : 'Verify and continue'}
-            </button>
-            <button
-              type="button" className="btn btn-ghost" disabled={resendIn > 0}
-              onClick={resend}
-            >
-              {resendIn > 0 ? `Resend code in ${resendIn}s` : 'Resend code'}
-            </button>
-            <button
-              type="button" className="btn btn-ghost"
-              onClick={() => { setStep('form'); setServerError(''); setNotice(''); }}
-            >
-              Use a different email
-            </button>
-          </form>
-        ) : (
-          <>
-            {GOOGLE_CLIENT_ID && (
-              <>
-                <div className="google-btn" ref={googleBtn} aria-label="Continue with Google" />
-                <div className="auth-divider" aria-hidden="true"><span>or with email</span></div>
-              </>
-            )}
-
-            <div className="auth-tabs" role="tablist" aria-label="Authentication">
-              <button type="button" role="tab" aria-selected={tab === 'login'} onClick={() => selectTab('login')}>Log in</button>
-              <button type="button" role="tab" aria-selected={tab === 'register'} onClick={() => selectTab('register')}>Create account</button>
-            </div>
-
-            <form onSubmit={submit} noValidate>
-              {tab === 'register' && field('name', 'Full name', { autoComplete: 'name', placeholder: 'Alex Mercer' })}
-              {field('email', 'Email', { type: 'email', autoComplete: 'email', placeholder: 'you@example.com' })}
-              {field('password', 'Password', {
-                type: 'password',
-                autoComplete: tab === 'register' ? 'new-password' : 'current-password',
-                placeholder: '••••••••',
-              })}
-              <button type="submit" className="btn btn-primary" disabled={busy}>
-                {busy ? 'Please wait…' : tab === 'register' ? 'Create account' : 'Log in'}
-              </button>
-              {tab === 'register' && (
-                <p className="guest-note">We'll email you a code to verify your address.</p>
-              )}
-            </form>
-
-            <button
-              type="button" className="btn btn-ghost"
-              onClick={() => { onGuest(); onClose(); }}
-            >
-              <UserRound size={16} aria-hidden="true" /> Continue as guest
+          ) : <>
+            {register && field('name', 'Full name', { autoComplete: 'name', placeholder: 'Alex Mercer', maxLength: 80 })}
+            {field('email', 'Email', { type: 'email', autoComplete: 'email', placeholder: 'you@example.com' })}
+            {field('password', 'Password', { autoComplete: register ? 'new-password' : 'current-password',
+              minLength: 6, placeholder: register ? 'At least 6 characters' : 'Enter your password' })}
+          </>}
+          {serverError && <div className="form-error" role="alert">{serverError}</div>}
+          {notice && <div className="form-notice" role="status">{notice}</div>}
+          <button type="submit" className="btn btn-primary" disabled={!!busy || (verify && code.length !== 6)}>
+            {busy ? 'Please wait…' : verify ? 'Verify and continue' : register ? 'Create account' : 'Log in'}
+            {verify ? <MailCheck size={17} /> : <ArrowRight size={17} />}
+          </button>
+        </form>
+        {verify ? <div className="code-actions">
+          <button type="button" disabled={!!busy || resendIn > 0}
+            onClick={() => authenticate('resend', () => api.resendOtp({ email: form.email }))}>
+            {resendIn > 0 ? 'Resend code in ' + resendIn + 's' : 'Resend code'}
+          </button>
+          <button type="button" disabled={!!busy} onClick={() => selectTab(tab)}>Use a different email</button>
+        </div> : <>
+          {register && <p className="guest-note">We’ll send a verification code to your email.</p>}
+          <div className="guest-action">
+            <button type="button" disabled={!!busy} onClick={() => { onGuest(); onClose(); }}>
+              <UserRound size={16} /> Continue as guest
             </button>
             <p className="guest-note">Guest cards stay in this browser.</p>
-          </>
-        )}
+          </div>
+        </>}
       </div>
     </dialog>
   );
