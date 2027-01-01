@@ -1,6 +1,6 @@
 /* Account controls */
-.user-chip, .profile-actions, .profile-settings nav > *, .profile-cover small,
-.verified-badge, .auth-divider, .guest-action button, .code-actions {
+.user-chip, .profile-settings nav > *, .profile-cover small,
+.verified-badge, .auth-divider, .code-actions {
   display: flex;
   align-items: center;
   gap: .55rem;
@@ -52,10 +52,7 @@
 .auth-divider { color: var(--muted); font-size: .79rem; gap: 1rem; margin-block: 1rem; }
 .auth-divider::before, .auth-divider::after { content: ''; flex: 1; height: 1px; background: var(--border-soft); }
 .auth-modal .btn { margin-top: .15rem; }
-.guest-action { margin-top: 1.2rem; border-top: 1px solid var(--border-soft); padding-top: 1rem; }
-.guest-action button { margin: auto; font-size: .88rem; font-weight: 600; }
-.guest-action button:hover, .code-actions button:enabled:hover { color: var(--accent-ink); }
-.guest-action .guest-note { margin-top: .25rem; }
+.code-actions button:enabled:hover { color: var(--accent-ink); }
 .code-field { margin-top: 1.6rem; }
 .code-boxes { position: relative; display: grid; grid-template-columns: repeat(6,1fr); gap: .45rem; }
 .code-boxes input { position: absolute; inset: 0; opacity: 0; }
@@ -88,10 +85,6 @@
 .profile-cover h1 { font-size: clamp(2rem, 3.5vw, 2.9rem); font-weight: 530; line-height: 1.1; letter-spacing: -.05em; }
 .profile-cover p { margin-top: .5rem; color: #fffef7eb; font-size: .96rem; }
 .profile-cover small { margin-top: 1.2rem; color: #f5f3e9; font-size: .83rem; }
-.guest-cover { min-height: 22rem; }
-.guest-cover p { max-width: 23rem; line-height: 1.65; margin: 1rem 0 2rem; }
-.profile-actions { flex-wrap: wrap; gap: 1.4rem; font-size: .9rem; }
-.profile-actions .btn { color: var(--ink); }
 .profile-settings { display: grid; grid-template-columns: 15rem minmax(0,1fr); gap: clamp(1.8rem,6vw,5rem); margin: 2.5rem 0; }
 .profile-settings nav > * { width: 100%; padding: .85rem 1rem; gap: .8rem; font-size: .92rem; font-weight: 530; border-radius: .65rem; }
 .profile-settings nav span { margin-left: auto; background: var(--bg); padding: .1rem .5rem; border-radius: 1rem; font-size: .8rem; }
@@ -125,3 +118,20 @@
 @media (max-width: 365px) {
   .profile-settings nav svg { display: none; }
 }
+
+.session-check {
+  min-height: 100svh;
+  padding: 2rem;
+  background: #10100f;
+  color: #fffdf9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  text-align: center;
+}
+.session-check p { color: #c3bfb9; }
+.session-check > div { display: flex; gap: .65rem; }
+.session-check .btn { color: var(--ink); }
+.session-check .btn-primary { background: #fa7142; }

@@ -3,9 +3,9 @@
 **Computer Science Group Project — Group 2, Question 8**
 *Module 4.3: CSS Box Model, Units & Display*
 
-Choose from six double-sided business card designs, edit the text and brand
+Choose from seven double-sided business card designs, edit the text and brand
 assets, then print both sides or save the sheet as a PDF. Account designs sync
-via MongoDB. Guests can save cards in their browser. The editor includes a
+via MongoDB. Sign in before opening the workspace. The editor includes a
 **CSS Box Model X-Ray** with live measurements and an interactive diagram.
 
 ## Live deployment
@@ -23,8 +23,8 @@ Pushing to `main` redeploys both the frontend and the API automatically.
 
 You need [Node.js](https://nodejs.org) 18+ and, for accounts, MongoDB
 (local install or a free [MongoDB Atlas](https://www.mongodb.com/atlas) cluster).
-**Guest Mode works with no database at all** — start with just the client if
-you only want to demo the studio and the Box Model Easter egg.
+The client alone can display the public landing page. Sign-in and the
+workspace require the API and a connected database.
 
 ### 1. Backend (Express + MongoDB)
 
@@ -43,8 +43,8 @@ npm install
 npm run dev               # http://localhost:5173
 ```
 
-Open http://localhost:5173, choose a template, and edit the example details.
-Choose **Save design** to sign in or continue as a guest. In the Editor, press
+Open http://localhost:5173, choose a template, and sign in to edit it.
+Choose **Save design** to add it to your account. In the Editor, press
 **Ctrl/Cmd + Shift + B** — or click `</> Dev Mode` — to reveal the X-Ray.
 
 > If the client runs somewhere other than `http://localhost:5173`, update
@@ -55,12 +55,12 @@ Choose **Save design** to sign in or continue as a guest. In the Editor, press
 
 | Area | Implementation |
 | --- | --- |
-| Templates | Forma, Botanica, Vector, Muse, Sterling, Outline (`client/src/styles/card.css`) |
+| Templates | Forma, Botanica, Vector, Muse, Sterling, Outline, Meridian (`client/src/styles/card.css`) |
 | Editor | Name, role, company, phone, email, website, logo, project photo in Forma, typography, accent colour, and padding / border / radius / margin sliders |
 | Card | `3.5 : 2` aspect ratio, `min(100%, 24rem)` width, smooth 3D front/back flip (`transform-style: preserve-3d`) |
 | Dev Mode Easter egg | `getComputedStyle()` X-Ray overlay + companion panel: concentric diagram, live px/rem readouts, layer functions, `border-box` vs `content-box` width math, root font-size slider (14–20px), copyable generated CSS |
-| Auth | Register / login with bcrypt-hashed passwords + JWT; one-click Guest Mode for frictionless demos |
-| My Cards | Save, reopen, duplicate, delete — MongoDB for accounts, `localStorage` for guests |
+| Auth | Google or email with one-time verification codes, bcrypt and JWT sessions |
+| My Cards | Save, reopen, duplicate and delete account designs in MongoDB |
 | Print | `@media print` renders a front and back at `3.5in × 2in` with crop marks on one sheet |
 
 ## How it maps to the rubric (Module 4.3)
@@ -113,7 +113,7 @@ cardcraft-studio/
 
 1. Open **Templates**, flip the **Forma** card, then click its preview to edit.
 2. Edit the name/role live; flip the card to show contact details on the back.
-3. Save as Guest, open **My Cards**, duplicate it, reopen the copy.
+3. Save the design, open **My Cards**, duplicate it, reopen the copy.
 4. Back in the Editor, press **Ctrl/Cmd + Shift + B**. Walk the four layers
    outside-in: margin → border → padding → content, reading the live values.
 5. Drag the **padding slider** — content shrinks, card width stays locked
@@ -174,15 +174,10 @@ Back in Render → your service → **Environment**, set
 Then open the Vercel URL, create an account, save a card, and confirm it
 appears under My Cards after a refresh. That's the full stack live.
 
-> Frontend-only alternative: skip steps 1–2 and deploy just the client.
-> Guest Mode, templates, the editor, Dev Mode and printing all work;
-> only account login/saving needs the API. A `netlify.toml` is included
-> if you prefer Netlify over Vercel for the frontend.
-
 ## Troubleshooting
 
 - **"Could not reach the server"** — the API isn't running; start it in
-  `server/`, or use Guest Mode (no server needed).
+  `server/` and check `VITE_API_URL`.
 - **Server exits on start** — `server/.env` is missing `MONGO_URI` or
   `JWT_SECRET`, or MongoDB isn't reachable at that URI.
 - **Login works but cards don't load** — check `CLIENT_ORIGIN` in
@@ -217,9 +212,12 @@ drag the center card, or use the arrow keys when focused. Tap to flip it.
 scrolls normally. Reduced motion disables tilt and switches cards instantly.
 Landing-page and deck styles live in `client/src/styles/landing.css`.
 
-The landing, editor and library use hash navigation. Use `#templates` to jump
-to the gallery, `#studio` to return to the editor or `#my-cards` for the library.
-The editor switches to the reverse when a contact field receives focus.
+The public landing page previews designs. Editing, saving, printing, Dev Mode,
+My cards and profile settings require sign-in. Signed-in visits to the root
+or `#home` go to `#studio`. The `#templates` link shows a standalone gallery
+for signed-in users. A saved token is checked against `/api/auth/me` before
+mounting the workspace. The server checks the JWT on every private API request.
+Older local designs are left untouched and are never uploaded automatically.
 
 ## Design data and assets
 

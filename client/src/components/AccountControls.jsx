@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Eye, EyeOff, UserRound } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 
 export function Avatar({ user }) {
   const [failed, setFailed] = useState('');
@@ -7,7 +7,7 @@ export function Avatar({ user }) {
   return <span className="account-avatar" aria-hidden="true">
     {user.avatar && user.avatar !== failed
       ? <img src={user.avatar} alt="" referrerPolicy="no-referrer" onError={() => setFailed(user.avatar)} />
-      : user.guest ? <UserRound size="55%" /> : initials || '?'}
+      : initials || '?'}
   </span>;
 }
 

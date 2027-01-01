@@ -10,7 +10,7 @@ function verifyToken(req, res, next) {
   const [scheme, token] = header.split(' ');
 
   if (scheme !== 'Bearer' || !token) {
-    return res.status(401).json({ message: 'Please log in to continue.' });
+    return res.status(401).json({ code: 'SESSION_INVALID', message: 'Please log in to continue.' });
   }
 
   try {
@@ -18,7 +18,7 @@ function verifyToken(req, res, next) {
     req.userId = payload.sub;
     return next();
   } catch {
-    return res.status(401).json({ message: 'Your session has expired. Please log in again.' });
+    return res.status(401).json({ code: 'SESSION_INVALID', message: 'Your session has expired. Please log in again.' });
   }
 }
 

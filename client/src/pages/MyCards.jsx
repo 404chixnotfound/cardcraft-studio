@@ -34,13 +34,13 @@ function SavedDesign({ card, onOpen, onDuplicate, onDelete }) {
   );
 }
 
-export default function MyCards({ cards, user, loading, error, onOpen, onDuplicate, onDelete, onLoginClick, onBrowseTemplates }) {
+export default function MyCards({ cards, user, loading, error, onOpen, onDuplicate, onDelete, onBrowseTemplates }) {
   return (
     <main className="container library">
       <div className="section-heading">
         <div>
           <h1>My cards</h1>
-          <p>{user?.guest ? 'Saved in this browser.' : user ? 'Saved to ' + user.email : 'Sign in or continue as a guest to see your saved designs.'}</p>
+          <p>Saved to {user.email}</p>
         </div>
         <button className="btn btn-primary" type="button" onClick={onBrowseTemplates}><FilePlus2 size={17} /> New design</button>
       </div>
@@ -49,10 +49,9 @@ export default function MyCards({ cards, user, loading, error, onOpen, onDuplica
       {!loading && !error && !cards.length && (
         <div className="empty-state">
           <FolderOpen size={36} strokeWidth={1.5} />
-          <h2>{user ? 'No cards yet' : 'Find your designs'}</h2>
-          <p>{user ? 'Choose a template, add your details, then select Save design in the editor.' : 'Account designs sync across devices. Guest designs are stored in this browser.'}</p>
-          {user ? <button type="button" className="btn" onClick={onBrowseTemplates}>Browse templates</button>
-            : <button type="button" className="btn" onClick={onLoginClick}>Log in or continue as guest</button>}
+          <h2>No cards yet</h2>
+          <p>Choose a template, add your details, then select Save design in the editor.</p>
+          <button type="button" className="btn" onClick={onBrowseTemplates}>Browse templates</button>
         </div>
       )}
       <div className="cards-grid">

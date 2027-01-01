@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, BadgeCheck, CalendarDays, CreditCard, LogOut, ShieldCheck, UserRound } from 'lucide-react';
+import { BadgeCheck, CalendarDays, CreditCard, LogOut, ShieldCheck, UserRound } from 'lucide-react';
 import { api } from '../lib/api.js';
 import { Avatar, PasswordInput } from '../components/AccountControls.jsx';
 
-export default function Profile({ user, token, savedCards, onUserChange, onLogout, onLoginClick }) {
+export default function Profile({ user, token, savedCards, onUserChange, onLogout }) {
   const [name, setName] = useState(null);
   const [security, setSecurity] = useState(false);
   const [passwords, setPasswords] = useState({ current: '', next: '' });
@@ -12,30 +12,7 @@ export default function Profile({ user, token, savedCards, onUserChange, onLogou
   const [busy, setBusy] = useState(false);
   const revision = useRef(0);
 
-  useEffect(() => {
-    if (!token) return;
-    const version = ++revision.current;
-    api.me(token).then(({ user: fresh }) => {
-      if (version === revision.current) onUserChange(fresh);
-    }).catch(() => { /* Offline — keep the session copy. */ });
-    return () => { revision.current++; };
-  }, [token, onUserChange]);
-
-  if (!user || user.guest) {
-    return <main className="container profile-page">
-      <div className="profile-cover guest-cover">
-        <div>
-          <h1>{user ? 'Guest profile' : 'Your profile'}</h1>
-          <p>{user ? 'Guest designs stay in this browser. Sign in to save new cards to your account.'
-            : 'Sign in to manage your account and open saved cards across devices.'}</p>
-          <div className="profile-actions">
-            <button className="btn" onClick={onLoginClick}>{user ? 'Create account' : 'Log in'} <ArrowUpRight size={16}/></button>
-            {user && <a href="#my-cards">My cards ({savedCards.length})</a>}
-          </div>
-        </div>
-      </div>
-    </main>;
-  }
+  useEffect(() => () => { revision.current++; }, []);
 
   const memberSince = user.createdAt && new Date(user.createdAt)
     .toLocaleDateString(undefined, { month: 'long', year: 'numeric' });

@@ -32,9 +32,7 @@ function Template({ item, onSelect }) {
 
 export default function Templates({ onUseTemplate }) {
   const [active, setActive] = useState(0);
-  const [filter, setFilter] = useState('All');
   const selected = TEMPLATE_SPECIMENS[active];
-  const filtered = TEMPLATE_SPECIMENS.filter(item => filter === 'All' || item.category === filter);
   return (
     <main className="landing">
       <div className="hero">
@@ -50,28 +48,16 @@ export default function Templates({ onUseTemplate }) {
               <a className="btn btn-ghost" href="#templates"><LayoutGrid size={17} /> Browse templates</a>
             </div>
             <div className="hero-notes">
-              <span><Check /> Free to use</span><span><Check /> No sign-up required</span>
+              <span><Check /> Free to use</span><span><Check /> Print-ready PDFs</span>
             </div>
           </section>
           <CardCarousel cards={TEMPLATE_SPECIMENS} active={active} onChange={setActive} />
         </div>
       </div>
       <section id="templates" className="container collection" aria-labelledby="collection-title">
-        <div className="section-heading">
-          <h2 id="collection-title">Explore templates</h2>
-          <div className="filters" role="group" aria-label="Filter templates">
-            {['All','Minimal','Bold','Classic'].map(category =>
-              <button key={category} type="button" aria-pressed={category === filter}
-                onClick={() => setFilter(category)}>{category}</button>
-            )}
-          </div>
-        </div>
-        <div className="cards-grid">
-          {filtered.map(item =>
-            <Template item={item} key={item.id} onSelect={() => onUseTemplate(item.id)} />
-          )}
-        </div>
+        <TemplateGallery onUseTemplate={onUseTemplate} />
       </section>
+
       <section id="how-it-works" className="instructions">
         <div className="container">
           <div className="section-heading">
@@ -91,5 +77,28 @@ export default function Templates({ onUseTemplate }) {
         </div>
       </section>
     </main>
+  );
+}
+
+export function TemplateGallery({ onUseTemplate, workspace = false }) {
+  const [filter, setFilter] = useState('All');
+  const filtered = TEMPLATE_SPECIMENS.filter(item => filter === 'All' || item.category === filter);
+  return (
+    <>
+      <div className="section-heading">
+        {workspace ? <h1>Templates</h1> : <h2 id="collection-title">Explore templates</h2>}
+        <div className="filters" role="group" aria-label="Filter templates">
+          {['All','Minimal','Bold','Classic'].map(category =>
+            <button key={category} type="button" aria-pressed={category === filter}
+              onClick={() => setFilter(category)}>{category}</button>
+          )}
+        </div>
+      </div>
+      <div className="cards-grid">
+        {filtered.map(item =>
+          <Template item={item} key={item.id} onSelect={() => onUseTemplate(item.id)} />
+        )}
+      </div>
+    </>
   );
 }

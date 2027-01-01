@@ -23,7 +23,7 @@ body:has(dialog[open]) { overflow: hidden; }
 .auth-tabs button { color: var(--muted); padding: .8rem .1rem; border-bottom: 2px solid transparent; font-size: .9rem; font-weight: 590; }
 .auth-tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
 .modal .btn { width: 100%; margin-top: .5rem; }
-.guest-note { color: var(--muted); font-size: .8rem; text-align: center; margin-top: .75rem; }
+.auth-note { color: var(--muted); font-size: .8rem; text-align: center; margin-top: .75rem; }
 .toast {
   position: fixed;
   bottom: 1.25rem;

@@ -2,9 +2,9 @@ import { Avatar } from './AccountControls.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, LogOut, Menu, X } from 'lucide-react';
 
-export function Brand() {
+export function Brand({ signedIn = false }) {
   return (
-    <a className="brand" href="#home" aria-label="CardCraft home">
+    <a className="brand" href={signedIn ? "#studio" : "#home"} aria-label="CardCraft home">
       <img src="/cardcraft.svg" width="38" height="34" alt="" />CardCraft
     </a>
   );
@@ -44,9 +44,9 @@ export default function Navbar({ view, user, onLoginClick, onLogout }) {
   return (
     <header className={'navbar' + (home ? '' : ' workspace-nav')}>
       <div className="container nav-inner">
-        <Brand />
+        <Brand signedIn={!!user} />
         <nav className={'nav-links' + (open ? ' open' : '')} id="main-links" aria-label="Main navigation">
-          <a href="#templates">Templates</a>
+          <a href="#templates" aria-current={view === 'templates' ? 'page' : undefined}>Templates</a>
           {home ? <a href="#how-it-works">How it works</a> :
             <a href="#studio" aria-current={studio ? 'page' : undefined}>Editor</a>}
           <a href="#my-cards" aria-current={view === 'my-cards' ? 'page' : undefined}>My cards</a>
@@ -64,4 +64,15 @@ export default function Navbar({ view, user, onLoginClick, onLogout }) {
       </div>
     </header>
   );
+}
+
+export function Footer({ signedIn = false }) {
+  return <footer className="site-footer">
+    <div className="container">
+      <Brand signedIn={signedIn} />
+      <small>CS Group 2 · Question 8 · Module 4.3</small>
+      <a href="#templates">Templates</a>
+      <a href="#studio">Open studio ↗</a>
+    </div>
+  </footer>;
 }

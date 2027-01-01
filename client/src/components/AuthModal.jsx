@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, MailCheck, UserRound, X } from 'lucide-react';
+import { ArrowRight, MailCheck, X } from 'lucide-react';
 import { GoogleButton, PasswordInput } from './AccountControls.jsx';
 import { api } from '../lib/api.js';
 
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
-export default function AuthModal({ initialTab, saving, onClose, onAuthenticated, onGuest }) {
+export default function AuthModal({ onClose, onAuthenticated }) {
   const dialog = useRef(null);
-  const [tab, setTab] = useState(initialTab);
+  const [tab, setTab] = useState('login');
   const register = tab === 'register';
   const [verify, setVerify] = useState(false);
   const [form, setForm] = useState({ name: '', email: '', password: '' });
@@ -59,7 +59,6 @@ export default function AuthModal({ initialTab, saving, onClose, onAuthenticated
         goToOtp(result.email);
       } else {
         onAuthenticated(result.user, result.token);
-        onClose();
       }
     } catch (err) {
       if (err.needsVerification) goToOtp(err.email || form.email.trim());
@@ -95,11 +94,11 @@ export default function AuthModal({ initialTab, saving, onClose, onAuthenticated
       <div className="modal-body">
         <button type="button" className="modal-close" onClick={onClose} aria-label="Close"><X size={20} /></button>
         <div className="brand"><img src="/cardcraft.svg" width="30" height="27" alt="" />CardCraft</div>
-        <h2 id="auth-title">{verify ? 'Check your email' : saving ? 'Save your design' :
+        <h2 id="auth-title">{verify ? 'Check your email' :
           register ? 'Create an account' : 'Welcome back'}</h2>
         <p className="sub">{verify
           ? <>Enter the 6-digit code sent to <strong>{form.email}</strong>. It expires in 10 minutes.</>
-          : 'Access your saved cards on any device.'}</p>
+          : 'Sign in to design, save and print your cards.'}</p>
         {!verify && <>
           <div className="auth-tabs" role="tablist" aria-label="Authentication">
             <button type="button" role="tab" disabled={!!busy} aria-selected={!register} onClick={() => selectTab('login')}>Log in</button>
@@ -139,15 +138,7 @@ export default function AuthModal({ initialTab, saving, onClose, onAuthenticated
             {resendIn > 0 ? 'Resend code in ' + resendIn + 's' : 'Resend code'}
           </button>
           <button type="button" disabled={!!busy} onClick={() => selectTab(tab)}>Use a different email</button>
-        </div> : <>
-          {register && <p className="guest-note">We’ll send a verification code to your email.</p>}
-          <div className="guest-action">
-            <button type="button" disabled={!!busy} onClick={() => { onGuest(); onClose(); }}>
-              <UserRound size={16} /> Continue as guest
-            </button>
-            <p className="guest-note">Guest cards stay in this browser.</p>
-          </div>
-        </>}
+        </div> : register && <p className="auth-note">We’ll send a verification code to your email.</p>}
       </div>
     </dialog>
   );
